@@ -1,16 +1,14 @@
 {
-  "version": "3.0.8",
+  "version": "3.0.9",
   "url": "https://in.v-onix.com/onixboost/OnixBoost-Setup.exe",
   "zip": "https://in.v-onix.com/onixboost/OnixBoost-Update.zip",
-  "linux_version": "3.0.6",
-  "linux_zip": "https://in.v-onix.com/onixboost/OnixBoost-linux-x64.zip",
   "mirrors": [
     "https://in.v-onix.com/onixboost",
     "https://lk.v-onix.com/onixboost",
     "https://get.v-onix.com/onixboost",
-    "http://185.159.82.67/onixboost",
+    "http://111.88.82.71/onixboost",
     "http://31.42.177.124/onixboost",
     "http://31.42.177.124:8891"
   ],
-  "notes": "3.0.8: TG не трогает системный DNS; CDN обновлений — in.v-onix.com."
+  "notes": "3.0.9: Soft HY2 через новый RU 111.88.82.71 (TG :3443, media :4443 → DE). Старый 185.159 больше не используется."
 }

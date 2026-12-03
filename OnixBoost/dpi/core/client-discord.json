@@ -19,7 +19,9 @@
       "type": "tun",
       "tag": "tun-discord",
       "interface_name": "OnixBoostDC",
-      "address": ["172.19.0.9/30"],
+      "address": [
+        "172.19.0.9/30"
+      ],
       "mtu": 1200,
       "auto_route": true,
       "strict_route": false,
@@ -40,6 +42,15 @@
         "35.215.0.0/16",
         "35.217.0.0/16",
         "35.219.0.0/16"
+      ],
+      "route_exclude_address": [
+        "10.0.0.0/8",
+        "172.16.0.0/12",
+        "192.168.0.0/16",
+        "127.0.0.0/8",
+        "169.254.0.0/16",
+        "224.0.0.0/4",
+        "111.88.82.71/32"
       ]
     }
   ],
@@ -47,8 +58,8 @@
     {
       "type": "hysteria2",
       "tag": "nl-hy2",
-      "server": "194.76.154.176",
-      "server_port": 443,
+      "server": "111.88.82.71",
+      "server_port": 4443,
       "password": "L7bnAtINJsjoxOLIcljIgoORjBbfOX2sLr4XmUco",
       "tls": {
         "enabled": true,

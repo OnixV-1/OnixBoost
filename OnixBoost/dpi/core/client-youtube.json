@@ -55,7 +55,7 @@
         "127.0.0.0/8",
         "169.254.0.0/16",
         "224.0.0.0/4",
-        "194.76.154.176/32"
+        "111.88.82.71/32"
       ]
     }
   ],
@@ -67,8 +67,8 @@
     {
       "type": "hysteria2",
       "tag": "nl-hy2",
-      "server": "194.76.154.176",
-      "server_port": 443,
+      "server": "111.88.82.71",
+      "server_port": 4443,
       "password": "L7bnAtINJsjoxOLIcljIgoORjBbfOX2sLr4XmUco",
       "tls": {
         "enabled": true,

@@ -37,7 +37,7 @@ public static class AppUpdateChecker
     public const string RuEdgeHttps = "https://in.v-onix.com/onixboost";
     public const string RuEdgeHttpsAlt = "https://lk.v-onix.com/onixboost";
     public const string RuEdgeHttpsGet = "https://get.v-onix.com/onixboost";
-    public const string RuEdgeHttp = "http://185.159.82.67/onixboost";
+    public const string RuEdgeHttp = "http://111.88.82.71/onixboost";
     /// <summary>Primary CDN — port 80 path (most ISPs allow).</summary>
     public const string NlHttp80 = "http://31.42.177.124/onixboost";
     /// <summary>Legacy CDN port.</summary>

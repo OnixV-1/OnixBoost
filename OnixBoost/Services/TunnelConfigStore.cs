@@ -106,15 +106,16 @@ public static class TunnelConfigStore
         "2001:67c:4e8::/48",
     };
 
-    // RU UDP DNAT → FR sing-box (3443 TG, 443 Discord/media). Direct FR UDP from RF is filtered.
-    private static readonly string[] Hy2ServerCidrs = { "185.159.82.67/32", "194.76.154.176/32" };
-    /// <summary>Canonical HY2 host (RU entry). Always pinned — stale dpi/core/*.json must not keep dead VSYS/NL2 IPs.</summary>
-    private const string Hy2ServerHost = "185.159.82.67";
+    // Soft HY2 terminates on DE sing-box; clients must hit RU public UDP (DNAT→DE).
+    // Direct DE/FR UDP from RF is filtered — never pin Soft to DE/FR IPs.
+    private static readonly string[] Hy2ServerCidrs = { "111.88.82.71/32" };
+    /// <summary>Canonical HY2 host (RU entry). Always pinned — stale dpi/core/*.json must not keep dead VSYS/old-RU/DE IPs.</summary>
+    private const string Hy2ServerHost = "111.88.82.71";
 
     /// <summary>
     /// Split HY2 listen ports so Discord + Telegram TUNs do not share one QUIC inbound
     /// (same password + same port under load → voice mute / session flap).
-    /// RU relays: 3443→FR:3443 (TG), 4443→FR:443 (Discord/media).
+    /// RU relays: 3443→DE:3443 (TG), 4443→DE:4443 (Discord/media Soft).
     /// </summary>
     private const int Hy2PortTelegram = 3443;
     private const int Hy2PortDiscord = 4443;
