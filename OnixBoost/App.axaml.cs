@@ -23,6 +23,22 @@ public partial class App : Application
             desktop.ShutdownMode = ShutdownMode.OnExplicitShutdown;
             MainWnd = new MainWindow();
             desktop.MainWindow = MainWnd;
+            if (Program.StartInTray)
+            {
+                // Autostart: services start in background, UI stays in tray near the clock.
+                MainWnd.ShowInTaskbar = false;
+                MainWnd.Opacity = 0; // avoid a one-frame flash before Hide
+                MainWnd.Opened += (_, _) =>
+                {
+                    try
+                    {
+                        MainWnd.Hide();
+                        MainWnd.ShowInTaskbar = false;
+                        MainWnd.Opacity = 1;
+                    }
+                    catch { }
+                };
+            }
             TrayRemote = new TrayRemoteWindow();
             Program.StartSingleInstanceWatcher();
         }
@@ -117,6 +133,8 @@ public partial class App : Application
     private static void ShowMain()
     {
         if (MainWnd == null) return;
+        MainWnd.Opacity = 1;
+        MainWnd.ShowInTaskbar = true;
         MainWnd.Show();
         MainWnd.WindowState = WindowState.Normal;
         MainWnd.Activate();

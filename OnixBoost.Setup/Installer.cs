@@ -1,7 +1,9 @@
 using System.Diagnostics;
 using System.IO.Compression;
 using System.Reflection;
+using System.Security;
 using System.Security.Principal;
+using System.Text;
 using Microsoft.Win32;
 
 namespace OnixBoost.Setup;
@@ -372,32 +374,159 @@ internal static class Installer
     {
         try
         {
+            var psi = new ProcessStartInfo
+            {
+                FileName = "schtasks.exe",
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+            };
+            psi.ArgumentList.Add("/Query");
+            psi.ArgumentList.Add("/TN");
+            psi.ArgumentList.Add(AppName);
+            using var p = Process.Start(psi);
+            if (p == null) return false;
+            p.WaitForExit(8000);
+            if (p.ExitCode == 0) return true;
+        }
+        catch { }
+
+        // Legacy Run keys (pre-1.0.2)
+        try
+        {
             using var key = Registry.LocalMachine.OpenSubKey(
                 @"Software\Microsoft\Windows\CurrentVersion\Run");
-            return key?.GetValue(AppName) != null;
+            if (key?.GetValue(AppName) != null) return true;
         }
-        catch { return false; }
+        catch { }
+        try
+        {
+            using var key = Registry.CurrentUser.OpenSubKey(
+                @"Software\Microsoft\Windows\CurrentVersion\Run");
+            if (key?.GetValue(AppName) != null) return true;
+        }
+        catch { }
+        return false;
     }
 
     public static void SetAutostart(bool enabled, string? exePath)
     {
+        // Soft is requireAdministrator — Run keys silently fail at logon.
+        // Register XML logon task: InteractiveToken + HighestAvailable for current user.
         try
         {
-            using var key = Registry.LocalMachine.CreateSubKey(
-                @"Software\Microsoft\Windows\CurrentVersion\Run")
-                ?? throw new InvalidOperationException("Не удалось открыть Run в реестре");
+            ClearLegacyRunKeys();
             if (enabled && !string.IsNullOrEmpty(exePath) && File.Exists(exePath))
             {
-                key.SetValue(AppName, "\"" + exePath + "\"");
-                Log("autostart on");
+                var user = WindowsIdentity.GetCurrent().Name;
+                var workDir = Path.GetDirectoryName(exePath) ?? DefaultInstallDir;
+                var xml =
+                    "<?xml version=\"1.0\" encoding=\"UTF-16\"?>\r\n" +
+                    "<Task version=\"1.4\" xmlns=\"http://schemas.microsoft.com/windows/2004/02/mit/task\">\r\n" +
+                    "  <Triggers>\r\n" +
+                    "    <LogonTrigger>\r\n" +
+                    "      <Enabled>true</Enabled>\r\n" +
+                    "      <UserId>" + SecurityElement.Escape(user) + "</UserId>\r\n" +
+                    "      <Delay>PT15S</Delay>\r\n" +
+                    "    </LogonTrigger>\r\n" +
+                    "  </Triggers>\r\n" +
+                    "  <Principals>\r\n" +
+                    "    <Principal id=\"Author\">\r\n" +
+                    "      <UserId>" + SecurityElement.Escape(user) + "</UserId>\r\n" +
+                    "      <LogonType>InteractiveToken</LogonType>\r\n" +
+                    "      <RunLevel>HighestAvailable</RunLevel>\r\n" +
+                    "    </Principal>\r\n" +
+                    "  </Principals>\r\n" +
+                    "  <Settings>\r\n" +
+                    "    <MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy>\r\n" +
+                    "    <DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries>\r\n" +
+                    "    <StopIfGoingOnBatteries>false</StopIfGoingOnBatteries>\r\n" +
+                    "    <AllowHardTerminate>true</AllowHardTerminate>\r\n" +
+                    "    <StartWhenAvailable>true</StartWhenAvailable>\r\n" +
+                    "    <AllowStartOnDemand>true</AllowStartOnDemand>\r\n" +
+                    "    <Enabled>true</Enabled>\r\n" +
+                    "    <Hidden>false</Hidden>\r\n" +
+                    "    <ExecutionTimeLimit>PT0S</ExecutionTimeLimit>\r\n" +
+                    "    <Priority>7</Priority>\r\n" +
+                    "  </Settings>\r\n" +
+                    "  <Actions Context=\"Author\">\r\n" +
+                    "    <Exec>\r\n" +
+                    "      <Command>" + SecurityElement.Escape(exePath) + "</Command>\r\n" +
+                    "      <Arguments>--autostart</Arguments>\r\n" +
+                    "      <WorkingDirectory>" + SecurityElement.Escape(workDir) + "</WorkingDirectory>\r\n" +
+                    "    </Exec>\r\n" +
+                    "  </Actions>\r\n" +
+                    "</Task>\r\n";
+                var tmp = Path.Combine(Path.GetTempPath(), "onixboost-setup-autostart.xml");
+                File.WriteAllText(tmp, xml, Encoding.Unicode);
+                try
+                {
+                    var psi = new ProcessStartInfo
+                    {
+                        FileName = Path.Combine(
+                            Environment.GetFolderPath(Environment.SpecialFolder.System),
+                            "schtasks.exe"),
+                        UseShellExecute = false,
+                        CreateNoWindow = true,
+                        RedirectStandardOutput = true,
+                        RedirectStandardError = true,
+                    };
+                    psi.ArgumentList.Add("/Create");
+                    psi.ArgumentList.Add("/TN");
+                    psi.ArgumentList.Add(AppName);
+                    psi.ArgumentList.Add("/XML");
+                    psi.ArgumentList.Add(tmp);
+                    psi.ArgumentList.Add("/F");
+                    using var p = Process.Start(psi)
+                        ?? throw new InvalidOperationException("schtasks start failed");
+                    var err = p.StandardError.ReadToEnd() + p.StandardOutput.ReadToEnd();
+                    p.WaitForExit(20000);
+                    if (p.ExitCode != 0)
+                        throw new InvalidOperationException(err.Trim());
+                    Log("autostart task on (xml) user=" + user);
+                }
+                finally
+                {
+                    try { File.Delete(tmp); } catch { }
+                }
             }
             else
             {
-                key.DeleteValue(AppName, throwOnMissingValue: false);
-                Log("autostart off");
+                var psi = new ProcessStartInfo
+                {
+                    FileName = Path.Combine(
+                        Environment.GetFolderPath(Environment.SpecialFolder.System),
+                        "schtasks.exe"),
+                    UseShellExecute = false,
+                    CreateNoWindow = true,
+                    RedirectStandardOutput = true,
+                    RedirectStandardError = true,
+                };
+                psi.ArgumentList.Add("/Delete");
+                psi.ArgumentList.Add("/F");
+                psi.ArgumentList.Add("/TN");
+                psi.ArgumentList.Add(AppName);
+                using var p = Process.Start(psi);
+                p?.WaitForExit(8000);
+                Log("autostart task off");
             }
         }
         catch (Exception ex) { Log("autostart: " + ex.Message); }
+    }
+
+    private static void ClearLegacyRunKeys()
+    {
+        foreach (var root in new[] { Registry.CurrentUser, Registry.LocalMachine })
+        {
+            try
+            {
+                using var key = root.OpenSubKey(
+                    @"Software\Microsoft\Windows\CurrentVersion\Run", writable: true);
+                key?.DeleteValue(AppName, throwOnMissingValue: false);
+            }
+            catch { }
+        }
     }
 
     private static void RegisterUninstall(string installDir)

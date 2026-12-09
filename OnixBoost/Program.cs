@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Avalonia;
@@ -15,9 +16,17 @@ internal sealed class Program
     private static EventWaitHandle? _showEvent;
     private static CancellationTokenSource? _showCts;
 
+    /// <summary>Logon autostart: stay in tray (near clock), no main window.</summary>
+    public static bool StartInTray { get; private set; }
+
     [STAThread]
     public static void Main(string[] args)
     {
+        StartInTray = args.Any(a =>
+            string.Equals(a, "--autostart", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(a, "/autostart", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(a, "--tray", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(a, "/tray", StringComparison.OrdinalIgnoreCase));
 #if !WINDOWS
         // Desktop launchers often omit /usr/sbin — getcap/setcap must still be findable.
         try

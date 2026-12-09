@@ -100,6 +100,11 @@ public partial class MainWindow : Window
             return true;
         }
     }
+
+    /// <summary>At least one Soft/HY2 path already running — toggles apply live (no Power re-press).</summary>
+    private bool AnyServiceLive =>
+        _discordOn || _youtubeOn || _telegramOn || _aiOn
+        || _youtubeConnecting || _telegramConnecting || _aiTunnelOwned;
     private static readonly TimeSpan UpdatePollInterval = TimeSpan.FromMinutes(30);
     private static readonly TimeSpan MaintenanceInterval = TimeSpan.FromHours(6);
     // Discord = Flowseal; YT/Twitch/TG = HY2 (not Discord DPI helpers)
@@ -254,13 +259,21 @@ public partial class MainWindow : Window
         ChkAutostartWindows.IsChecked = _settings.AutostartWithWindows || WindowsAutostart.IsEnabled();
         ChkStartBoost.IsChecked = _settings.StartBoostOnLaunch;
         _suppressToggleEvents = false;
-        // Keep registry in sync with settings on boot
+        // Keep Task Scheduler in sync (and migrate legacy HKCU/HKLM Run → task).
         try
         {
-            if (_settings.AutostartWithWindows != WindowsAutostart.IsEnabled())
-                WindowsAutostart.SetEnabled(_settings.AutostartWithWindows);
+            if (_settings.AutostartWithWindows)
+                WindowsAutostart.SetEnabled(true); // recreates task, clears dead Run keys
+            else if (WindowsAutostart.IsEnabled())
+                WindowsAutostart.SetEnabled(false);
         }
-        catch { }
+        catch (Exception ex)
+        {
+            StatusText.IsVisible = true;
+            StatusText.Text = "Автозапуск: " + ex.Message;
+            StatusText.Foreground = new SolidColorBrush(Color.Parse("#F5A524"));
+            Log("Автозапуск: " + ex.Message);
+        }
         if (!_settings.FirstRunDone)
             WizardOverlay.IsVisible = true;
         else if (_settings.StartBoostOnLaunch)
@@ -284,6 +297,7 @@ public partial class MainWindow : Window
         try { BinaryUpdater.ApplyOnixListPatches(); } catch { }
         EnsureSupportClientId();
         SetBusy(null);
+        _ = PresenceClient.PingAsync(_settings.SupportClientId!);
         _ = RunBackgroundMaintenanceAsync();
     }
 
@@ -347,6 +361,13 @@ public partial class MainWindow : Window
             catch (OperationCanceledException) { break; }
             if (_updateBusy) continue;
             await CheckForUpdatesAsync(ct);
+            try
+            {
+                EnsureSupportClientId();
+                await PresenceClient.PingAsync(_settings.SupportClientId!, ct);
+            }
+            catch (OperationCanceledException) { break; }
+            catch { }
             if (DateTime.UtcNow >= nextMaint)
             {
                 nextMaint = DateTime.UtcNow + MaintenanceInterval;
@@ -2310,21 +2331,69 @@ public partial class MainWindow : Window
         }
     }
 
-    private void OnDiscordToggle(object? sender, RoutedEventArgs e)
+    private async void OnDiscordToggle(object? sender, RoutedEventArgs e)
     {
         if (_suppressToggleEvents) return;
         _settings.WantDiscord = DiscordSwitch.IsChecked == true;
         PersistUiSettings();
         StatusText.IsVisible = false;
+
+        // Live: Power already running something → start/stop Discord without re-pressing Power.
+        // Power off → only arm for next Power ON.
+        if (AnyServiceLive)
+        {
+            try
+            {
+                if (_settings.WantDiscord && !_discordOn)
+                {
+                    SetDpiIntent(BoostTarget.Discord, true);
+                    SetBusy(BoostTarget.Discord);
+                    await BoostDiscordAsync();
+                    _discordFail = !_discordOn;
+                }
+                else if (!_settings.WantDiscord && _discordOn)
+                {
+                    await TurnOffServiceAsync(BoostTarget.Discord);
+                    _discordFail = false;
+                }
+            }
+            catch (Exception ex)
+            {
+                Log("Discord live toggle: " + ex.Message);
+                if (_settings.WantDiscord) { _discordFail = true; }
+            }
+        }
         RefreshCards();
     }
 
-    private void OnYoutubeToggle(object? sender, RoutedEventArgs e)
+    private async void OnYoutubeToggle(object? sender, RoutedEventArgs e)
     {
         if (_suppressToggleEvents) return;
         _settings.WantYoutube = YoutubeSwitch.IsChecked == true;
         PersistUiSettings();
         StatusText.IsVisible = false;
+
+        if (AnyServiceLive)
+        {
+            try
+            {
+                if (_settings.WantYoutube && !_youtubeOn)
+                {
+                    await ToggleYoutubeTunnelAsync();
+                    _youtubeFail = !_youtubeOn;
+                }
+                else if (!_settings.WantYoutube && _youtubeOn)
+                {
+                    await TurnOffServiceAsync(BoostTarget.Youtube);
+                    _youtubeFail = false;
+                }
+            }
+            catch (Exception ex)
+            {
+                Log("YouTube live toggle: " + ex.Message);
+                if (_settings.WantYoutube) { _youtubeFail = true; }
+            }
+        }
         RefreshCards();
     }
 
@@ -2336,8 +2405,8 @@ public partial class MainWindow : Window
         PersistUiSettings();
         StatusText.IsVisible = false;
 
-        // Live apply while Power already on
-        if (PowerBundleOn || _discordOn || _youtubeOn || _telegramOn || _aiOn)
+        // Live apply while something already running (same as Discord/YT/TG)
+        if (AnyServiceLive)
         {
             try
             {
@@ -2380,7 +2449,9 @@ public partial class MainWindow : Window
             _settings.AutostartWithWindows = on;
             PersistUiSettings();
             StatusText.IsVisible = true;
-            StatusText.Text = on ? "Автозапуск с Windows включён" : "Автозапуск с Windows выключен";
+            StatusText.Text = on
+                ? "Автозапуск включён (планировщик, с правами админа)"
+                : "Автозапуск с Windows выключен";
             StatusText.Foreground = new SolidColorBrush(Color.Parse("#C5D0E0"));
         }
         catch (Exception ex)
@@ -2437,12 +2508,34 @@ public partial class MainWindow : Window
         }
     }
 
-    private void OnTelegramToggle(object? sender, RoutedEventArgs e)
+    private async void OnTelegramToggle(object? sender, RoutedEventArgs e)
     {
         if (_suppressToggleEvents) return;
         _settings.WantTelegram = TgSwitch.IsChecked == true;
         PersistUiSettings();
         StatusText.IsVisible = false;
+
+        if (AnyServiceLive)
+        {
+            try
+            {
+                if (_settings.WantTelegram && !_telegramOn && !_telegramConnecting)
+                {
+                    await StartTelegramAsync();
+                    _telegramFail = !_telegramOn;
+                }
+                else if (!_settings.WantTelegram && _telegramOn)
+                {
+                    await TurnOffTelegramAsync(alreadyCleared: false);
+                    _telegramFail = false;
+                }
+            }
+            catch (Exception ex)
+            {
+                Log("Telegram live toggle: " + ex.Message);
+                if (_settings.WantTelegram) { _telegramFail = true; }
+            }
+        }
         RefreshCards();
     }
 

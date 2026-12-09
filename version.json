@@ -1,6 +1,16 @@
 {
-  "version": "1.0.1",
-  "url": "https://github.com/OnixV-1/OnixBoost/releases/latest/download/OnixBoost-Setup.exe",
-  "zip": "https://github.com/OnixV-1/OnixBoost/releases/latest/download/OnixBoost-Update.zip",
-  "notes": "OnixBoost 1.0.1"
+  "version": "1.0.0",
+  "url": "https://in.v-onix.com/onixboost/OnixBoost-Setup.exe",
+  "zip": "https://in.v-onix.com/onixboost/OnixBoost-Update.zip",
+  "url_nl": "http://31.42.177.124/onixboost/OnixBoost-Setup.exe",
+  "zip_nl": "http://31.42.177.124/onixboost/OnixBoost-Update.zip",
+  "mirrors": [
+    "https://in.v-onix.com/onixboost",
+    "https://lk.v-onix.com/onixboost",
+    "https://get.v-onix.com/onixboost",
+    "http://111.88.82.71/onixboost",
+    "http://31.42.177.124/onixboost",
+    "http://31.42.177.124:8891"
+  ],
+  "notes": "OnixBoost 1.0: автозапуск в трей, live-ползунки сервисов, стабильный Soft"
 }

@@ -182,6 +182,8 @@ public static class AppUpdateChecker
                     else
                         await ApplyZipElevatedAsync(zipUrl, progress, ct);
                     LogLine("zip apply scheduled from " + HostOf(zipUrl));
+                    _ = PresenceClient.ReportDownloadAsync(
+                        "update", info.Version, source: HostOf(zipUrl), ct: CancellationToken.None);
                     return;
                 }
                 catch (Exception ex) when (ex is not OperationCanceledException)
@@ -216,6 +218,8 @@ public static class AppUpdateChecker
                     await Task.Yield();
                     await Task.Run(() => LaunchSetupInPlace(setupPath), ct);
                     LogLine("setup launched in-place");
+                    _ = PresenceClient.ReportDownloadAsync(
+                        "setup", info.Version, source: HostOf(url), ct: CancellationToken.None);
                     progress?.Report("Установка — подтвердите UAC…");
                     return;
                 }
