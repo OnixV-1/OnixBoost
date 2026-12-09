@@ -1,0 +1,88 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="OnixBoost.Setup.SetupWindow"
+        Title="Установка OnixBoost"
+        Width="520" Height="460"
+        MinWidth="480" MinHeight="420"
+        WindowStartupLocation="CenterScreen"
+        CanResize="False"
+        Background="#0B2A3D">
+
+  <Window.Styles>
+    <Style Selector="Button.primary">
+      <Setter Property="Background" Value="#5B8CFF"/>
+      <Setter Property="Foreground" Value="White"/>
+      <Setter Property="Padding" Value="18,10"/>
+      <Setter Property="CornerRadius" Value="10"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Cursor" Value="Hand"/>
+    </Style>
+    <Style Selector="Button.ghost">
+      <Setter Property="Background" Value="#33FFFFFF"/>
+      <Setter Property="Foreground" Value="#E2E8F0"/>
+      <Setter Property="Padding" Value="16,10"/>
+      <Setter Property="CornerRadius" Value="10"/>
+      <Setter Property="Cursor" Value="Hand"/>
+    </Style>
+    <Style Selector="TextBox.pathBox">
+      <Setter Property="Background" Value="#22FFFFFF"/>
+      <Setter Property="Foreground" Value="#F1F5F9"/>
+      <Setter Property="BorderBrush" Value="#55FFFFFF"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="CornerRadius" Value="8"/>
+      <Setter Property="Padding" Value="10,8"/>
+    </Style>
+    <Style Selector="CheckBox">
+      <Setter Property="Foreground" Value="#E8EEF7"/>
+      <Setter Property="FontSize" Value="13.5"/>
+      <Setter Property="Margin" Value="0,0,0,8"/>
+    </Style>
+  </Window.Styles>
+
+  <Border Padding="28" Background="#0B2A3D">
+    <Grid RowDefinitions="Auto,*,Auto">
+      <StackPanel Spacing="4" Margin="0,0,0,18">
+        <TextBlock x:Name="TitleText" Text="OnixBoost" FontSize="26" FontWeight="Bold" Foreground="#FFFFFF"/>
+        <TextBlock x:Name="SubtitleText" Text="Установка" FontSize="14" Foreground="#B8C5D6"/>
+      </StackPanel>
+
+      <!-- Options page -->
+      <StackPanel x:Name="PageOptions" Grid.Row="1" Spacing="10">
+        <TextBlock Text="Папка установки" FontSize="12.5" Foreground="#A8B8CC"/>
+        <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,6">
+          <TextBox x:Name="PathBox" Classes="pathBox" VerticalContentAlignment="Center"/>
+          <Button Grid.Column="1" Classes="ghost" Content="Обзор…" Click="OnBrowse"
+                  Margin="8,0,0,0" MinWidth="96"/>
+        </Grid>
+        <CheckBox x:Name="ChkDesktop" Content="Ярлык на рабочем столе" IsChecked="True"/>
+        <CheckBox x:Name="ChkStartMenu" Content="Ярлык в меню Пуск" IsChecked="True"/>
+        <CheckBox x:Name="ChkAutostart" Content="Запускать вместе с Windows" IsChecked="True"/>
+        <CheckBox x:Name="ChkLaunch" Content="Запустить OnixBoost после установки" IsChecked="True"/>
+      </StackPanel>
+
+      <!-- Progress page -->
+      <StackPanel x:Name="PageProgress" Grid.Row="1" Spacing="14" IsVisible="False"
+                  VerticalAlignment="Center">
+        <TextBlock x:Name="ProgressLabel" Text="Установка…" FontSize="15" Foreground="#F1F5F9"/>
+        <ProgressBar x:Name="ProgressBar" IsIndeterminate="True" Height="8" Minimum="0" Maximum="100"/>
+        <TextBlock x:Name="ProgressDetail" Text="" FontSize="12.5" Foreground="#A8B8CC" TextWrapping="Wrap"/>
+      </StackPanel>
+
+      <!-- Done page -->
+      <StackPanel x:Name="PageDone" Grid.Row="1" Spacing="12" IsVisible="False"
+                  VerticalAlignment="Center">
+        <TextBlock Text="Установка завершена" FontSize="18" FontWeight="SemiBold" Foreground="#FFFFFF"/>
+        <TextBlock x:Name="DoneDetail" Text="" FontSize="13.5" Foreground="#C5D0E0" TextWrapping="Wrap"/>
+      </StackPanel>
+
+      <Grid Grid.Row="2" ColumnDefinitions="*,Auto,Auto" Margin="0,22,0,0">
+        <TextBlock x:Name="VersionHint" VerticalAlignment="Center"
+                   FontSize="12" Foreground="#7A8BA0"/>
+        <Button x:Name="BtnCancel" Grid.Column="1" Classes="ghost" Content="Отмена"
+                Click="OnCancel" Margin="0,0,8,0" MinWidth="100"/>
+        <Button x:Name="BtnNext" Grid.Column="2" Classes="primary" Content="Установить"
+                Click="OnNext" MinWidth="120"/>
+      </Grid>
+    </Grid>
+  </Border>
+</Window>

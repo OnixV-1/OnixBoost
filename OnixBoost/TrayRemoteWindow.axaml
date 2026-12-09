@@ -1,0 +1,56 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="OnixBoost.TrayRemoteWindow"
+        Title="OnixBoost"
+        Width="220" SizeToContent="Height"
+        CanResize="False"
+        ShowInTaskbar="False"
+        Topmost="True"
+        SystemDecorations="None"
+        Background="Transparent"
+        TransparencyLevelHint="AcrylicBlur,Transparent,None"
+        WindowStartupLocation="Manual">
+
+  <Window.Styles>
+    <Style Selector="Button.menuRow">
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="Foreground" Value="#F1F5F9"/>
+      <Setter Property="FontSize" Value="13.5"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Padding" Value="14,11"/>
+      <Setter Property="HorizontalAlignment" Value="Stretch"/>
+      <Setter Property="HorizontalContentAlignment" Value="Left"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}"
+                  CornerRadius="10">
+            <ContentPresenter Content="{TemplateBinding Content}"
+                              HorizontalAlignment="Left"
+                              VerticalAlignment="Center"
+                              TextBlock.Foreground="{TemplateBinding Foreground}"/>
+          </Border>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="Button.menuRow:pointerover">
+      <Setter Property="Background" Value="#335B8CFF"/>
+    </Style>
+    <Style Selector="Button.menuRow.danger">
+      <Setter Property="Foreground" Value="#F87171"/>
+    </Style>
+  </Window.Styles>
+
+  <Border Background="#EE0B2A3D" BorderBrush="#77FFFFFF" BorderThickness="1"
+          CornerRadius="16" ClipToBounds="True" Padding="6,8">
+    <StackPanel Spacing="2">
+      <TextBlock Text="ONIXBOOST" FontSize="10" FontWeight="SemiBold"
+                 Foreground="#A8B8CC" LetterSpacing="1.4" Margin="12,4,12,6"/>
+      <Button Classes="menuRow" Content="Открыть" Click="OnOpen"/>
+      <Button x:Name="PowerRow" Classes="menuRow" Content="Вкл / Выкл" Click="OnPowerClick"/>
+      <Border Height="1" Background="#33FFFFFF" Margin="10,6"/>
+      <Button Classes="menuRow danger" Content="Выход" Click="OnExit"/>
+    </StackPanel>
+  </Border>
+</Window>

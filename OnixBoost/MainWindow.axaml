@@ -1,0 +1,706 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="OnixBoost.MainWindow"
+        Title="OnixBoost"
+        Width="460" Height="790"
+        MinWidth="420" MinHeight="720"
+        WindowStartupLocation="CenterScreen"
+        Background="#0B2A3D"
+        Icon="/Assets/onixboost-tray.png"
+        TransparencyLevelHint="Mica,AcrylicBlur,None"
+        ExtendClientAreaToDecorationsHint="False">
+
+  <Window.Styles>
+    <Style Selector="Border.glass">
+      <Setter Property="Background" Value="#4A0F2233"/>
+      <Setter Property="BorderBrush" Value="#88C8D8F0"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="CornerRadius" Value="18"/>
+      <Setter Property="HorizontalAlignment" Value="Stretch"/>
+      <Setter Property="ClipToBounds" Value="True"/>
+    </Style>
+    <Style Selector="Border.glassSoft">
+      <Setter Property="Background" Value="#3A0F2233"/>
+      <Setter Property="BorderBrush" Value="#66B0C0D8"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="CornerRadius" Value="14"/>
+      <Setter Property="HorizontalAlignment" Value="Stretch"/>
+      <Setter Property="ClipToBounds" Value="True"/>
+    </Style>
+    <Style Selector="TextBlock.sectionLabel">
+      <Setter Property="FontSize" Value="11"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Foreground" Value="#A8B8CC"/>
+      <Setter Property="LetterSpacing" Value="1.2"/>
+    </Style>
+    <Style Selector="TextBlock.bodyText">
+      <Setter Property="FontSize" Value="14"/>
+      <Setter Property="FontWeight" Value="Medium"/>
+      <Setter Property="Foreground" Value="#F1F5F9"/>
+    </Style>
+    <Style Selector="TextBlock.statusText">
+      <Setter Property="FontSize" Value="17"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Foreground" Value="#FFFFFF"/>
+    </Style>
+    <Style Selector="Button.toolBtn">
+      <Setter Property="Background" Value="#18FFFFFF"/>
+      <Setter Property="Foreground" Value="#E8EEF7"/>
+      <Setter Property="BorderBrush" Value="#55FFFFFF"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="Padding" Value="8,9"/>
+      <Setter Property="CornerRadius" Value="12"/>
+      <Setter Property="FontSize" Value="12.5"/>
+      <Setter Property="FontWeight" Value="Medium"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="HorizontalAlignment" Value="Stretch"/>
+      <Setter Property="HorizontalContentAlignment" Value="Center"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
+      <Setter Property="MinHeight" Value="36"/>
+      <Setter Property="Transitions">
+        <Transitions>
+          <BrushTransition Property="Background" Duration="0:0:0.15"/>
+          <BrushTransition Property="BorderBrush" Duration="0:0:0.15"/>
+        </Transitions>
+      </Setter>
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Background="{TemplateBinding Background}"
+                  BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="{TemplateBinding BorderThickness}"
+                  CornerRadius="{TemplateBinding CornerRadius}"
+                  Padding="{TemplateBinding Padding}"
+                  ClipToBounds="True">
+            <ContentPresenter Content="{TemplateBinding Content}"
+                              HorizontalAlignment="Center"
+                              VerticalAlignment="Center"
+                              TextBlock.Foreground="{TemplateBinding Foreground}"/>
+          </Border>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="Button.toolBtn:pointerover">
+      <Setter Property="Background" Value="#335B8CFF"/>
+      <Setter Property="BorderBrush" Value="#885B8CFF"/>
+      <Setter Property="Foreground" Value="#FFFFFF"/>
+    </Style>
+    <Style Selector="Button.toolBtn:pressed">
+      <Setter Property="Background" Value="#445B8CFF"/>
+    </Style>
+    <Style Selector="Button.tabBtn">
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Foreground" Value="#D8E2F0"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="Padding" Value="8,10"/>
+      <Setter Property="CornerRadius" Value="10"/>
+      <Setter Property="FontSize" Value="13"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="HorizontalAlignment" Value="Stretch"/>
+      <Setter Property="HorizontalContentAlignment" Value="Center"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Background="{TemplateBinding Background}"
+                  CornerRadius="{TemplateBinding CornerRadius}"
+                  Padding="{TemplateBinding Padding}"
+                  ClipToBounds="True">
+            <ContentPresenter Content="{TemplateBinding Content}"
+                              HorizontalAlignment="Center"
+                              VerticalAlignment="Center"
+                              TextBlock.Foreground="{TemplateBinding Foreground}"/>
+          </Border>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="Button.tabBtn.on">
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Foreground" Value="#FFFFFF"/>
+    </Style>
+    <Style Selector="Button.tabBtn.fill.on">
+      <Setter Property="Background" Value="#5B8CFF"/>
+      <Setter Property="Foreground" Value="#FFFFFF"/>
+    </Style>
+    <Style Selector="Border.tabPill">
+      <Setter Property="Background" Value="#5B8CFF"/>
+      <Setter Property="CornerRadius" Value="10"/>
+      <Setter Property="ClipToBounds" Value="True"/>
+      <Setter Property="IsHitTestVisible" Value="False"/>
+      <Setter Property="HorizontalAlignment" Value="Left"/>
+      <Setter Property="VerticalAlignment" Value="Stretch"/>
+      <Setter Property="Transitions">
+        <Transitions>
+          <ThicknessTransition Property="Margin" Duration="0:0:0.28" Easing="CubicEaseOut"/>
+          <DoubleTransition Property="Width" Duration="0:0:0.28" Easing="CubicEaseOut"/>
+        </Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="StackPanel.tabFade">
+      <Setter Property="Opacity" Value="1"/>
+      <Setter Property="Transitions">
+        <Transitions>
+          <DoubleTransition Property="Opacity" Duration="0:0:0.18"/>
+        </Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="Border.tabFade">
+      <Setter Property="Opacity" Value="1"/>
+      <Setter Property="Transitions">
+        <Transitions>
+          <DoubleTransition Property="Opacity" Duration="0:0:0.18"/>
+        </Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="ScrollViewer.tabFade">
+      <Setter Property="Opacity" Value="1"/>
+      <Setter Property="Transitions">
+        <Transitions>
+          <DoubleTransition Property="Opacity" Duration="0:0:0.18"/>
+        </Transitions>
+      </Setter>
+    </Style>
+    <!-- Transparent hit-target — no default rectangular hover fill -->
+    <Style Selector="Button.powerBtn">
+      <Setter Property="Padding" Value="0"/>
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="HorizontalContentAlignment" Value="Center"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Panel Background="Transparent">
+            <ContentPresenter Content="{TemplateBinding Content}"
+                              HorizontalAlignment="Center"
+                              VerticalAlignment="Center"/>
+          </Panel>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="Button.flatPay">
+      <Setter Property="Background" Value="#3A4A5C"/>
+      <Setter Property="Foreground" Value="#F1F5F9"/>
+      <Setter Property="BorderBrush" Value="#55FFFFFF"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="Padding" Value="16,12"/>
+      <Setter Property="CornerRadius" Value="12"/>
+      <Setter Property="FontSize" Value="14"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="HorizontalAlignment" Value="Stretch"/>
+      <Setter Property="HorizontalContentAlignment" Value="Center"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Background="{TemplateBinding Background}"
+                  BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="{TemplateBinding BorderThickness}"
+                  CornerRadius="{TemplateBinding CornerRadius}"
+                  Padding="{TemplateBinding Padding}">
+            <ContentPresenter Content="{TemplateBinding Content}"
+                              HorizontalAlignment="Center"
+                              VerticalAlignment="Center"/>
+          </Border>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="Button.flatPay:pointerover">
+      <Setter Property="Background" Value="#335B8CFF"/>
+      <Setter Property="BorderBrush" Value="#665B8CFF"/>
+    </Style>
+    <Style Selector="Button.flatPay.accent">
+      <Setter Property="Background" Value="#E8A54B"/>
+      <Setter Property="Foreground" Value="#0B2A3D"/>
+      <Setter Property="BorderThickness" Value="0"/>
+    </Style>
+    <Style Selector="Button.flatPay.accent:pointerover">
+      <Setter Property="Background" Value="#F0B45C"/>
+    </Style>
+    <Style Selector="TextBox.glassField">
+      <Setter Property="Background" Value="#22FFFFFF"/>
+      <Setter Property="Foreground" Value="#F1F5F9"/>
+      <Setter Property="BorderBrush" Value="#40FFFFFF"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="CornerRadius" Value="12"/>
+      <Setter Property="Padding" Value="12,10"/>
+      <Setter Property="FontSize" Value="14"/>
+    </Style>
+    <Style Selector="Button.promoHit">
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="Padding" Value="0"/>
+      <Setter Property="HorizontalAlignment" Value="Stretch"/>
+      <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Background="Transparent" ClipToBounds="True" CornerRadius="14">
+            <ContentPresenter Content="{TemplateBinding Content}"
+                              HorizontalAlignment="Stretch"
+                              VerticalAlignment="Center"/>
+          </Border>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="Path.cardSpin">
+      <Setter Property="Width" Value="26"/>
+      <Setter Property="Height" Value="26"/>
+      <Setter Property="Stretch" Value="Uniform"/>
+      <Setter Property="Stroke" Value="White"/>
+      <Setter Property="StrokeThickness" Value="3.5"/>
+      <Setter Property="StrokeLineCap" Value="Round"/>
+      <Setter Property="Fill" Value="Transparent"/>
+      <Setter Property="IsVisible" Value="False"/>
+      <Setter Property="HorizontalAlignment" Value="Center"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+      <Setter Property="RenderTransformOrigin" Value="50%,50%"/>
+      <Setter Property="Data" Value="M 14,2.5 A 11.5,11.5 0 1 1 2.5,14"/>
+      <Setter Property="RenderTransform">
+        <RotateTransform Angle="0"/>
+      </Setter>
+      <Style.Animations>
+        <Animation Duration="0:0:0.85" IterationCount="Infinite">
+          <KeyFrame Cue="0%"><Setter Property="RotateTransform.Angle" Value="0"/></KeyFrame>
+          <KeyFrame Cue="100%"><Setter Property="RotateTransform.Angle" Value="360"/></KeyFrame>
+        </Animation>
+      </Style.Animations>
+    </Style>
+    <Style Selector="Border.powerPulse">
+      <Style.Animations>
+        <Animation Duration="0:0:1.6" IterationCount="Infinite" Easing="CubicEaseInOut">
+          <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0.28"/></KeyFrame>
+          <KeyFrame Cue="50%"><Setter Property="Opacity" Value="0.62"/></KeyFrame>
+          <KeyFrame Cue="100%"><Setter Property="Opacity" Value="0.28"/></KeyFrame>
+        </Animation>
+      </Style.Animations>
+    </Style>
+    <Style Selector="Border.powerChrome">
+      <Setter Property="Transitions">
+        <Transitions>
+          <BrushTransition Property="Background" Duration="0:0:0.25"/>
+          <BrushTransition Property="BorderBrush" Duration="0:0:0.25"/>
+        </Transitions>
+      </Setter>
+    </Style>
+    <!-- Round green checkboxes (ЗАПУСК) -->
+    <Style Selector="CheckBox.roundCheck">
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Foreground" Value="#E8EEF7"/>
+      <Setter Property="FontSize" Value="13.5"/>
+      <Setter Property="Padding" Value="0"/>
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Grid ColumnDefinitions="Auto,*" Background="Transparent">
+            <Border x:Name="Box" Width="22" Height="22" CornerRadius="11"
+                    Background="Transparent" BorderBrush="#99D0DCFF" BorderThickness="1.6"
+                    VerticalAlignment="Center" Margin="0,0,10,0" ClipToBounds="True">
+              <Path x:Name="Mark" Data="M 3,9.5 L 7.2,13.8 L 15,4.5"
+                    Stroke="White" StrokeThickness="2.1" StrokeLineCap="Round"
+                    Width="16" Height="16" Stretch="Uniform" Margin="3"
+                    HorizontalAlignment="Center" VerticalAlignment="Center"
+                    Opacity="0"/>
+            </Border>
+            <ContentPresenter Grid.Column="1" Content="{TemplateBinding Content}"
+                              VerticalAlignment="Center"
+                              TextBlock.Foreground="{TemplateBinding Foreground}"
+                              TextBlock.FontSize="{TemplateBinding FontSize}"/>
+          </Grid>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="CheckBox.roundCheck:checked /template/ Border#Box">
+      <Setter Property="Background" Value="#12B76A"/>
+      <Setter Property="BorderBrush" Value="#12B76A"/>
+    </Style>
+    <Style Selector="CheckBox.roundCheck:checked /template/ Path#Mark">
+      <Setter Property="Opacity" Value="1"/>
+    </Style>
+    <Style Selector="CheckBox.roundCheck:pointerover /template/ Border#Box">
+      <Setter Property="BorderBrush" Value="#B8E8C8"/>
+    </Style>
+    <Style Selector="CheckBox.roundCheck:checked:pointerover /template/ Border#Box">
+      <Setter Property="Background" Value="#3DDB8F"/>
+      <Setter Property="BorderBrush" Value="#3DDB8F"/>
+    </Style>
+    <Style Selector="Ellipse.statusDot">
+      <Setter Property="Width" Value="8"/>
+      <Setter Property="Height" Value="8"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+    <Style Selector="Border.statusPill">
+      <Setter Property="Background" Value="#22FFFFFF"/>
+      <Setter Property="CornerRadius" Value="999"/>
+      <Setter Property="Padding" Value="10,6"/>
+      <Setter Property="Margin" Value="0,0,6,0"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="BorderBrush" Value="#33FFFFFF"/>
+    </Style>
+  </Window.Styles>
+
+  <Grid>
+    <!-- Fluid abstract backdrop — darkened so glass panels stay readable -->
+    <Image Source="/Assets/bg-fluid.png" Stretch="UniformToFill" Opacity="0.72" IsHitTestVisible="False"/>
+    <Border Background="#99081622" IsHitTestVisible="False"/>
+    <Border Background="#44000000" IsHitTestVisible="False"/>
+
+    <Grid x:Name="MainChrome" Margin="14" RowDefinitions="Auto,*,Auto">
+      <!-- Header -->
+      <Border Classes="glass" Padding="12,9" Margin="0,0,0,10">
+        <Grid ColumnDefinitions="Auto,*,Auto">
+          <Image Source="/Assets/onixboost.png" Width="30" Height="30" Margin="0,0,10,0"
+                 Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality"/>
+          <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <TextBlock Text="OnixBoost" FontSize="18" FontWeight="Bold" Foreground="#C5D6FF" VerticalAlignment="Center"/>
+              <TextBlock x:Name="VersionText" Text="" Foreground="#A8B8CC" FontSize="12" VerticalAlignment="Center"/>
+            </StackPanel>
+            <TextBlock x:Name="StatusText" Text="Готов" Foreground="#C5D0E0" FontSize="12" IsVisible="False"/>
+          </StackPanel>
+          <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+            <Button x:Name="UpdateBtn" Content="Обновить" Click="OnUpdate" IsVisible="False"
+                    Background="#5B8CFF" Foreground="White" Padding="12,7" CornerRadius="10"
+                    FontWeight="SemiBold"/>
+            <Button x:Name="CoffeeBtn" Content="На кофе" Click="OnCoffee"
+                    Background="#E8A54B" Foreground="#0B2A3D" Padding="14,7" CornerRadius="10"
+                    FontWeight="SemiBold"/>
+          </StackPanel>
+        </Grid>
+      </Border>
+
+      <!-- Main column: tabs + content (clip so content never paints under promo) -->
+      <Grid Grid.Row="1" RowDefinitions="Auto,*" ClipToBounds="True" ZIndex="2">
+        <Border Classes="glassSoft" Padding="4" Margin="0,0,0,10">
+          <Panel>
+            <Border x:Name="MainTabPill" Classes="tabPill" Width="120"/>
+            <Grid x:Name="MainTabs" ColumnDefinitions="*,*,*" LayoutUpdated="OnMainTabsLayoutUpdated">
+              <Button x:Name="TabService" Classes="tabBtn on" Content="Сервис" Click="OnTabService" Margin="0,0,2,0"/>
+              <Button x:Name="TabHelp" Grid.Column="1" Classes="tabBtn" Content="Инструкции" Click="OnTabHelp" Margin="2,0"/>
+              <Button x:Name="TabSupport" Grid.Column="2" Classes="tabBtn" Content="Поддержка" Click="OnTabSupport" Margin="2,0,0,0"/>
+            </Grid>
+          </Panel>
+        </Border>
+
+        <!-- SERVICE — scroll so ЗАПУСК stays above promo, never under it -->
+        <ScrollViewer x:Name="PanelService" Grid.Row="1" Classes="tabFade"
+                      VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                      HorizontalAlignment="Stretch">
+          <StackPanel Spacing="8" Margin="0,0,0,4">
+            <!-- 1. Power — soft-square + press scale + label spinner -->
+            <Border Classes="glass" Padding="14,14">
+              <StackPanel HorizontalAlignment="Center" Spacing="10">
+                <Grid Width="140" Height="140" HorizontalAlignment="Center">
+                  <Border x:Name="PowerGlowOuter" Width="136" Height="136" CornerRadius="34"
+                          Opacity="0.18" Background="#5B8CFF" IsHitTestVisible="False"
+                          HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                  <Border x:Name="PowerGlow" Width="126" Height="126" CornerRadius="30"
+                          Opacity="0.38" Background="#5B8CFF" IsHitTestVisible="False"
+                          HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                  <Border x:Name="PowerChrome" Classes="powerChrome" Width="118" Height="118" CornerRadius="28"
+                          Background="#3A4A5C" BorderBrush="#99D0DCFF" BorderThickness="1.5"
+                          HorizontalAlignment="Center" VerticalAlignment="Center"
+                          RenderTransformOrigin="50%,50%"
+                          ClipToBounds="True"
+                          PointerPressed="OnPowerPointerPressed"
+                          PointerReleased="OnPowerPointerReleased"
+                          PointerCaptureLost="OnPowerPointerCaptureLost">
+                    <Border.RenderTransform>
+                      <ScaleTransform ScaleX="1" ScaleY="1"/>
+                    </Border.RenderTransform>
+                    <Button x:Name="PowerBtn" Classes="powerBtn" Width="118" Height="118"
+                            Click="OnPowerClick"
+                            HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+                      <Path x:Name="PowerIcon" Width="36" Height="36" Stretch="Uniform"
+                            HorizontalAlignment="Center" VerticalAlignment="Center"
+                            Stroke="White" StrokeThickness="3.4" StrokeLineCap="Round"
+                            Fill="Transparent"
+                            Data="M 20,4 L 20,18 M 10,10 A 12,12 0 1 0 30,10"/>
+                    </Button>
+                  </Border>
+                </Grid>
+                <StackPanel HorizontalAlignment="Center" Spacing="2">
+                  <Path x:Name="SpinPower" Classes="cardSpin" Width="18" Height="18"
+                        HorizontalAlignment="Center"/>
+                  <!-- Keep named for code-behind; never show Включить/Выключить -->
+                  <TextBlock x:Name="PowerLabel" Classes="statusText" Text=""
+                             IsVisible="False"/>
+                  <TextBlock x:Name="PowerSubStatus" Text=""
+                             FontSize="12" Foreground="#A8B8CC"
+                             HorizontalAlignment="Center"
+                             IsVisible="False"/>
+                </StackPanel>
+              </StackPanel>
+            </Border>
+
+            <Border x:Name="StatusStrip" Classes="glassSoft" Padding="8,6" IsVisible="False">
+              <WrapPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                <Border x:Name="PillDiscord" Classes="statusPill" IsVisible="False">
+                  <StackPanel Orientation="Horizontal" Spacing="7">
+                    <Ellipse x:Name="DotDiscord" Classes="statusDot" Fill="#64748B"/>
+                    <TextBlock Text="Discord" FontSize="12.5" Foreground="#E2E8F0" VerticalAlignment="Center"/>
+                  </StackPanel>
+                </Border>
+                <Border x:Name="PillYoutube" Classes="statusPill" IsVisible="False">
+                  <StackPanel Orientation="Horizontal" Spacing="7">
+                    <Ellipse x:Name="DotYoutube" Classes="statusDot" Fill="#64748B"/>
+                    <TextBlock Text="YouTube" FontSize="12.5" Foreground="#E2E8F0" VerticalAlignment="Center"/>
+                  </StackPanel>
+                </Border>
+                <Border x:Name="PillTelegram" Classes="statusPill" IsVisible="False">
+                  <StackPanel Orientation="Horizontal" Spacing="7">
+                    <Ellipse x:Name="DotTelegram" Classes="statusDot" Fill="#64748B"/>
+                    <TextBlock Text="Telegram" FontSize="12.5" Foreground="#E2E8F0" VerticalAlignment="Center"/>
+                  </StackPanel>
+                </Border>
+                <Border x:Name="PillAi" Classes="statusPill" IsVisible="False">
+                  <StackPanel Orientation="Horizontal" Spacing="7">
+                    <Ellipse x:Name="DotAi" Classes="statusDot" Fill="#64748B"/>
+                    <TextBlock Text="ИИ" FontSize="12.5" Foreground="#E2E8F0" VerticalAlignment="Center"/>
+                  </StackPanel>
+                </Border>
+              </WrapPanel>
+            </Border>
+
+            <!-- Service rows with brand icons (same style as Telegram) -->
+            <Border Classes="glassSoft" Padding="12,10">
+              <Grid ColumnDefinitions="Auto,*,Auto">
+                <Image Source="/Assets/icon-discord.png" Width="26" Height="26" Margin="0,0,10,0"
+                       VerticalAlignment="Center" Stretch="Uniform"
+                       RenderOptions.BitmapInterpolationMode="HighQuality"/>
+                <TextBlock Grid.Column="1" Text="Discord" Classes="bodyText" VerticalAlignment="Center"/>
+                <ToggleSwitch x:Name="DiscordSwitch" Grid.Column="2" VerticalAlignment="Center"
+                              IsCheckedChanged="OnDiscordToggle"/>
+              </Grid>
+            </Border>
+            <Border Classes="glassSoft" Padding="12,10">
+              <Grid ColumnDefinitions="Auto,*,Auto">
+                <Image Source="/Assets/icon-youtube.png" Width="26" Height="26" Margin="0,0,10,0"
+                       VerticalAlignment="Center" Stretch="Uniform"
+                       RenderOptions.BitmapInterpolationMode="HighQuality"/>
+                <TextBlock Grid.Column="1" Text="YouTube" Classes="bodyText" VerticalAlignment="Center"/>
+                <ToggleSwitch x:Name="YoutubeSwitch" Grid.Column="2" VerticalAlignment="Center"
+                              IsCheckedChanged="OnYoutubeToggle"/>
+              </Grid>
+            </Border>
+            <Border Classes="glassSoft" Padding="12,10">
+              <Grid ColumnDefinitions="Auto,*,Auto">
+                <Image Source="/Assets/icon-telegram.png" Width="26" Height="26" Margin="0,0,10,0"
+                       VerticalAlignment="Center" Stretch="Uniform"
+                       RenderOptions.BitmapInterpolationMode="HighQuality"/>
+                <TextBlock Grid.Column="1" Text="Telegram" Classes="bodyText" VerticalAlignment="Center"/>
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                  <Path x:Name="SpinTelegram" Classes="cardSpin" Width="16" Height="16"/>
+                  <ToggleSwitch x:Name="TgSwitch" VerticalAlignment="Center" IsCheckedChanged="OnTelegramToggle"/>
+                </StackPanel>
+              </Grid>
+            </Border>
+            <Border Classes="glassSoft" Padding="12,10">
+              <Grid ColumnDefinitions="Auto,*,Auto">
+                <Image Source="/Assets/icon-ai.png" Width="26" Height="26" Margin="0,0,10,0"
+                       VerticalAlignment="Center" Stretch="Uniform"
+                       RenderOptions.BitmapInterpolationMode="HighQuality"/>
+                <TextBlock Grid.Column="1" Text="ИИ" Classes="bodyText" VerticalAlignment="Center"/>
+                <ToggleSwitch x:Name="AiSwitch" Grid.Column="2" VerticalAlignment="Center"
+                              IsCheckedChanged="OnAiToggle"/>
+              </Grid>
+            </Border>
+
+            <!-- Autostart — stays in scroll above promo -->
+            <Border Classes="glassSoft" Padding="12,10" ZIndex="2">
+              <StackPanel Spacing="8">
+                <TextBlock Classes="sectionLabel" Text="ЗАПУСК"/>
+                <CheckBox x:Name="ChkAutostartWindows" Classes="roundCheck"
+                          Content="Запускать вместе с Windows"
+                          IsCheckedChanged="OnAutostartWindowsChanged"/>
+                <CheckBox x:Name="ChkStartBoost" Classes="roundCheck"
+                          Content="Сразу включать выбранные сервисы"
+                          IsCheckedChanged="OnStartBoostChanged"/>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </ScrollViewer>
+
+        <!-- 5. HELP with inner tabs -->
+        <Border x:Name="PanelHelp" Grid.Row="1" Classes="glass tabFade" Padding="12" IsVisible="False"
+                HorizontalAlignment="Stretch">
+          <Grid RowDefinitions="Auto,*">
+            <Border Classes="glassSoft" Padding="3" Margin="0,0,0,10">
+              <Grid ColumnDefinitions="*,*,*">
+                <Button x:Name="HelpTabPower" Classes="tabBtn fill on" Content="Включить" Click="OnHelpTabPower" Margin="0,0,2,0"/>
+                <Button x:Name="HelpTabExtra" Grid.Column="1" Classes="tabBtn fill" Content="Сервисы" Click="OnHelpTabExtra" Margin="2,0"/>
+                <Button x:Name="HelpTabDns" Grid.Column="2" Classes="tabBtn fill" Content="DNS" Click="OnHelpTabDns" Margin="2,0,0,0"/>
+              </Grid>
+            </Border>
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+              <TextBlock x:Name="HelpBody" TextWrapping="Wrap" FontSize="14.5" Foreground="#FFFFFF" LineHeight="24"/>
+            </ScrollViewer>
+          </Grid>
+        </Border>
+
+        <!-- 6. SUPPORT: tools first → «Написать в чат» opens chat with Back -->
+        <Border x:Name="PanelSupport" Grid.Row="1" Classes="glass tabFade" Padding="12" IsVisible="False"
+                HorizontalAlignment="Stretch">
+          <Grid>
+            <!-- Tools view (default) -->
+            <StackPanel x:Name="SupportToolsView" Spacing="10">
+              <Grid ColumnDefinitions="Auto,*">
+                <TextBlock Classes="sectionLabel" Text="ИНСТРУМЕНТЫ" VerticalAlignment="Center"/>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="6">
+                  <Path x:Name="SpinDns" Classes="cardSpin" Width="14" Height="14"/>
+                  <TextBlock x:Name="DnsStatusText" Text="DNS: не проверен" FontSize="12"
+                             Foreground="#C5D0E0" TextTrimming="CharacterEllipsis"
+                             VerticalAlignment="Center"/>
+                </StackPanel>
+              </Grid>
+              <UniformGrid Columns="3" Rows="2">
+                <Button Classes="toolBtn" Content="DNS" Click="OnDnsCheck" Margin="0,0,6,6" ToolTip.Tip="Проверить DNS"/>
+                <Button x:Name="DnsFixBtn" Classes="toolBtn" Content="Исправить" Click="OnDnsFix" Margin="0,0,6,6"/>
+                <Button x:Name="DnsRevertBtn" Classes="toolBtn" Content="Откат" Click="OnDnsRevert" Margin="0,0,0,6"
+                        ToolTip.Tip="Вернуть DNS как было до «Исправить»"/>
+                <Button Classes="toolBtn" Content="Диагностика" Click="OnDiagnostics" Margin="0,0,6,0"/>
+                <Button Classes="toolBtn" Content="Отчёт" Click="OnCopyReport" Margin="0,0,6,0"/>
+                <Button Classes="toolBtn" Content="Сайты" Click="OnUserSites" Margin="0"/>
+              </UniformGrid>
+              <StackPanel x:Name="DiagPanel" IsVisible="False" Spacing="6" Margin="0,4,0,0">
+                <TextBlock Text="Проверка: чужие обходы · VPN · Soft-файлы · сеть"
+                           FontSize="11.5" Foreground="#CBD5E1" TextWrapping="Wrap"/>
+                <ScrollViewer MaxHeight="100" x:Name="DiagScroll"
+                              VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                  <StackPanel x:Name="DiagList" Spacing="6"/>
+                </ScrollViewer>
+              </StackPanel>
+              <Button x:Name="SupportOpenChatBtn" Content="Написать в чат" Click="OnSupportOpenChat"
+                      Background="#5B8CFF" Foreground="White" Padding="16,12" CornerRadius="12"
+                      FontWeight="SemiBold" HorizontalAlignment="Stretch"
+                      HorizontalContentAlignment="Center" Margin="0,6,0,0"/>
+            </StackPanel>
+
+            <!-- Chat view -->
+            <Grid x:Name="SupportChatView" IsVisible="False" RowDefinitions="Auto,*,Auto">
+              <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,10">
+                <Button Content="← Назад" Click="OnSupportBack" Classes="toolBtn"
+                        Padding="12,8" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="1" Classes="sectionLabel" Text="ПОДДЕРЖКА"
+                           VerticalAlignment="Center"/>
+              </Grid>
+              <ScrollViewer x:Name="SupportScroll" Grid.Row="1" VerticalScrollBarVisibility="Auto"
+                            HorizontalScrollBarVisibility="Disabled" Margin="0,0,0,8" MinHeight="120">
+                <StackPanel x:Name="SupportMessages" Spacing="8" HorizontalAlignment="Stretch"/>
+              </ScrollViewer>
+              <Grid Grid.Row="2" ColumnDefinitions="*,Auto">
+                <TextBox x:Name="SupportInput" Classes="glassField"
+                         Watermark="Сообщение в поддержку…"
+                         AcceptsReturn="False"
+                         TextWrapping="NoWrap"
+                         MinHeight="42"
+                         MaxHeight="42"
+                         Margin="0,0,8,0"
+                         VerticalContentAlignment="Center"/>
+                <Button Grid.Column="1" Content="Отправить" Click="OnSupportSend"
+                        Background="#5B8CFF" Foreground="White" Padding="16,10" CornerRadius="12"
+                        FontWeight="SemiBold" VerticalAlignment="Center"/>
+              </Grid>
+            </Grid>
+          </Grid>
+        </Border>
+      </Grid>
+
+      <!-- Promo — below content, never covers ЗАПУСК -->
+      <Border Grid.Row="2" Classes="glassSoft" Margin="0,10,0,0" ZIndex="0">
+        <Button Classes="promoHit" Click="OnOpenOnixV">
+          <Grid ColumnDefinitions="Auto,*,Auto" Margin="12,10">
+            <Image Source="/Assets/onixv.png" Width="30" Height="30" Margin="0,0,10,0" Stretch="Uniform"
+                   RenderOptions.BitmapInterpolationMode="HighQuality"/>
+            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
+              <TextBlock Text="OnixV" FontSize="14" FontWeight="Bold" Foreground="#FFFFFF"/>
+              <TextBlock Text="Нужен доступ ко всему интернету?"
+                         FontSize="12" Foreground="#D0D8E8" TextWrapping="Wrap"/>
+            </StackPanel>
+            <Border Grid.Column="2" Background="#5B8CFF" CornerRadius="10" Padding="14,7"
+                    VerticalAlignment="Center" Margin="10,0,0,0" ClipToBounds="True">
+              <TextBlock Text="Открыть" FontSize="12" FontWeight="SemiBold" Foreground="White"/>
+            </Border>
+          </Grid>
+        </Button>
+      </Border>
+    </Grid>
+
+    <Border x:Name="WizardOverlay" IsVisible="False" Background="#CC0B2A3D" ZIndex="20">
+      <Border Classes="glass" Width="360" Padding="22" HorizontalAlignment="Center" VerticalAlignment="Center">
+        <StackPanel Spacing="14">
+          <TextBlock Text="Настроим за минуту" FontSize="18" FontWeight="Bold" Foreground="#F1F5F9"/>
+          <TextBlock Text="Включим Discord и YouTube одной кнопкой. Telegram и игры — отдельно."
+                     FontSize="13" Foreground="#94A3B8" TextWrapping="Wrap"/>
+          <CheckBox x:Name="WizWatchCheck" IsChecked="True" Content="Следить за связью" Foreground="#E2E8F0"/>
+          <CheckBox x:Name="WizTgCheck" Content="Сразу включить Telegram" Foreground="#E2E8F0"/>
+          <Button Content="Подобрать и включить" Click="OnWizardStart"
+                  Background="#5B8CFF" Foreground="White" Padding="16,12" CornerRadius="12"
+                  FontWeight="SemiBold" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"/>
+          <Button Content="Пропустить" Click="OnWizardSkip" Classes="toolBtn"
+                  HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"/>
+        </StackPanel>
+      </Border>
+    </Border>
+
+    <!-- Coffee: glass card only -->
+    <Border x:Name="CoffeeOverlay" IsVisible="False" Background="#88081622" ZIndex="30"
+            PointerPressed="OnCoffeeDimmerPressed">
+      <Border Classes="glass" Width="340" Padding="20,18,20,20"
+              HorizontalAlignment="Center" VerticalAlignment="Center"
+              Background="#CC0B2A3D"
+              PointerPressed="OnCoffeeCardPressed">
+        <StackPanel Spacing="0">
+          <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,4">
+            <TextBlock Text="Спасибо за поддержку" FontSize="16" FontWeight="Bold"
+                       Foreground="#F1F5F9" VerticalAlignment="Center" TextWrapping="Wrap"/>
+            <Button Grid.Column="1" Content="✕" Click="OnCoffeeClose"
+                    Background="Transparent" BorderThickness="0" Foreground="#94A3B8"
+                    FontSize="16" Padding="8,4" Cursor="Hand" VerticalAlignment="Top"/>
+          </Grid>
+          <TextBlock Text="Сумма" FontSize="12" Foreground="#94A3B8" Margin="0,12,0,6"/>
+          <TextBox x:Name="CoffeeAmount" Classes="glassField" Text="100" Watermark="Сумма, ₽"
+                   MinHeight="44" FontSize="16"/>
+          <TextBlock x:Name="CoffeeStatus" Text="Любая сумма от 10 ₽"
+                     FontSize="12.5" Foreground="#94A3B8" Margin="0,8,0,0" TextWrapping="Wrap"/>
+          <Button x:Name="CoffeePaySbp" Classes="flatPay accent" Content="Оплатить СБП"
+                  Click="OnCoffeePaySbp" Margin="0,14,0,0"/>
+          <Button x:Name="CoffeePayCard" Classes="flatPay" Content="Картой"
+                  Click="OnCoffeePayCard" Margin="0,8,0,0"/>
+        </StackPanel>
+      </Border>
+    </Border>
+
+    <!-- Sites: in-app glass overlay (not a separate OS window) -->
+    <Border x:Name="SitesOverlay" IsVisible="False" Background="#88081622" ZIndex="30"
+            PointerPressed="OnSitesDimmerPressed">
+      <Border Classes="glass" Width="360" MaxHeight="520" Padding="18"
+              HorizontalAlignment="Center" VerticalAlignment="Center"
+              Background="#CC0B2A3D"
+              PointerPressed="OnSitesCardPressed">
+        <Grid RowDefinitions="Auto,*,Auto,Auto,Auto,Auto">
+          <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,10">
+            <StackPanel Spacing="2">
+              <TextBlock Text="Свои сайты" FontSize="16" FontWeight="Bold" Foreground="#F1F5F9"/>
+              <TextBlock Text="Домены для Soft · по одному в строке"
+                         FontSize="12" Foreground="#94A3B8"/>
+            </StackPanel>
+            <Button Grid.Column="1" Content="✕" Click="OnSitesClose"
+                    Background="Transparent" BorderThickness="0" Foreground="#94A3B8"
+                    FontSize="16" Padding="8,4" Cursor="Hand" VerticalAlignment="Top"/>
+          </Grid>
+          <TextBox x:Name="SitesBox" Grid.Row="1" Classes="glassField"
+                   AcceptsReturn="True" TextWrapping="Wrap"
+                   MinHeight="160" MaxHeight="220"
+                   Watermark="example.com"/>
+          <TextBox x:Name="SitesAdd" Grid.Row="2" Classes="glassField"
+                   Watermark="добавить домен или URL" Margin="0,10,0,0" MinHeight="42"/>
+          <TextBlock x:Name="SitesStatus" Grid.Row="3" Text="" FontSize="12.5"
+                     Foreground="#94A3B8" Margin="0,8,0,0" TextWrapping="Wrap"/>
+          <Button Grid.Row="4" Classes="toolBtn" Content="Проверить строку"
+                  Click="OnSitesProbe" Margin="0,10,0,0"/>
+          <Button Grid.Row="5" Classes="flatPay accent" Content="Сохранить"
+                  Click="OnSitesSave" Margin="0,8,0,0"/>
+        </Grid>
+      </Border>
+    </Border>
+  </Grid>
+</Window>
