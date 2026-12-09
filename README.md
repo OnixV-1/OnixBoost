@@ -30,7 +30,7 @@ Windows 10/11 · версия **1.0**
   <a href="https://github.com/OnixV-1/OnixBoost/releases/latest/download/OnixBoost-Setup.exe"><img alt="Windows Setup" src="https://img.shields.io/badge/Windows%20Setup.exe-2563EB?style=for-the-badge&logo=windows&logoColor=white"></a>
 </p>
 
-<img src="assets/ui.png" width="460" alt="OnixBoost 1.0 — Discord, YouTube, Telegram, ИИ">
+<img src="assets/onixboost-ui.png" width="460" alt="OnixBoost 1.0 — Discord, YouTube, Telegram, ИИ">
 
 </div>
 
