@@ -2193,6 +2193,18 @@ public partial class MainWindow : Window
         SetStatusProgress("Подключение", "#5B8CFF");
         try
         {
+            try
+            {
+                await RemoteTunnelProfile.EnsureAsync();
+            }
+            catch (Exception ex)
+            {
+                Log("tunnel profile: " + ex.Message);
+                StatusText.Text = "Нет сетевого профиля — проверьте интернет";
+                StatusText.Foreground = new SolidColorBrush(Color.Parse("#E85D5D"));
+                return;
+            }
+
             var rivals = RivalShells.Find();
             if (rivals.Count > 0)
             {

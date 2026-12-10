@@ -24,6 +24,12 @@ echo "==> Publish OnixBoost $VER"
 dotnet publish "$ROOT/OnixBoost.csproj" -c Release -f net8.0-windows -r win-x64 --self-contained true \
   -p:PublishSingleFile=false -p:Version="$VER" -o "$PUBLISH"
 
+echo "==> Strip tunnel JSON from publish (CDN pack only)"
+rm -f "$PUBLISH"/dpi/core/client*.json
+
+echo "==> Build tunnel.pack"
+python3 "$ROOT/packaging/build-tunnel-pack.py" -o "$OUT_DIR/tunnel.pack"
+
 echo "==> Pre-ship verify"
 python3 "$ROOT/packaging/verify-pre-ship.py"
 
@@ -57,6 +63,7 @@ ver = {
   "version": "$VER",
   "url": "https://in.v-onix.com/onixboost/OnixBoost-Setup.exe",
   "zip": "https://in.v-onix.com/onixboost/OnixBoost-Update.zip",
+  "tunnel": "https://in.v-onix.com/onixboost/tunnel.pack",
   "url_nl": "$NL_URL/OnixBoost-Setup.exe",
   "zip_nl": "$NL_URL/OnixBoost-Update.zip",
   "mirrors": [
@@ -78,6 +85,7 @@ echo "==> Upload to NL $NL_HOST:$NL_DIR"
 scp -o BatchMode=yes \
   "$OUT_DIR/OnixBoost-Setup.exe" \
   "$OUT_DIR/OnixBoost-Update.zip" \
+  "$OUT_DIR/tunnel.pack" \
   "$OUT_DIR/version.json" \
   "$NL_HOST:$NL_DIR/"
 
@@ -86,6 +94,7 @@ echo "==> Upload to RU ru:/opt/subpage/onixboost"
 scp -o BatchMode=yes -o ConnectTimeout=20 \
   "$OUT_DIR/OnixBoost-Setup.exe" \
   "$OUT_DIR/OnixBoost-Update.zip" \
+  "$OUT_DIR/tunnel.pack" \
   "$OUT_DIR/version.json" \
   ru:/opt/subpage/onixboost/ || echo "WARN: RU upload failed — NL still OK"
 

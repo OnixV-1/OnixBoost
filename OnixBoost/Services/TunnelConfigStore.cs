@@ -108,38 +108,18 @@ public static class TunnelConfigStore
 
     // Soft HY2 terminates on DE sing-box; clients must hit RU public UDP (DNAT→DE).
     // Direct DE/FR UDP from RF is filtered — never pin Soft to DE/FR IPs.
-    // Host/password live only in code (XOR), never in dpi/core/*.json (public repo).
-    private static readonly byte[] Hy2HostXor =
-    {
-        0x7E, 0x5F, 0x58, 0x56, 0x7A, 0x57, 0x41, 0x4B, 0x46, 0x00, 0x7F, 0x48
-    };
-    private static readonly byte[] Hy2PassXor =
-    {
-        0x77, 0x1A, 0x2B, 0x3A, 0x17, 0x2D, 0x1D, 0x14, 0x23, 0x7F, 0x32, 0x3E, 0x5A, 0x48, 0x44, 0x4A,
-        0x08, 0x20, 0x11, 0x40, 0x23, 0x3A, 0x23, 0x2A, 0x3D, 0x7B, 0x0B, 0x2D, 0x70, 0x5C, 0x3B, 0x64,
-        0x2D, 0x5B, 0x24, 0x29, 0x0C, 0x01, 0x20, 0x19
-    };
-    private static readonly byte[] Hy2XorKey = Encoding.UTF8.GetBytes("OnixBoost.Hy2.v2");
-
-    private static string XorDecode(byte[] data)
-    {
-        var buf = new char[data.Length];
-        for (var i = 0; i < data.Length; i++)
-            buf[i] = (char)(data[i] ^ Hy2XorKey[i % Hy2XorKey.Length]);
-        return new string(buf);
-    }
-
-    private static string Hy2ServerHost => XorDecode(Hy2HostXor);
-    private static string Hy2Password => XorDecode(Hy2PassXor);
-    private static string[] Hy2ServerCidrs => new[] { Hy2ServerHost + "/32" };
+    // Host/password/templates: CDN tunnel.pack via RemoteTunnelProfile (not in public source).
+    private static string Hy2ServerHost => RemoteTunnelProfile.Hy2Host;
+    private static string Hy2Password => RemoteTunnelProfile.Hy2Password;
+    private static string[] Hy2ServerCidrs => RemoteTunnelProfile.Hy2ServerCidrs;
 
     /// <summary>
     /// Split HY2 listen ports so Discord + Telegram TUNs do not share one QUIC inbound
     /// (same password + same port under load → voice mute / session flap).
     /// RU relays: 3443→DE:3443 (TG), 4443→DE:4443 (Discord/media Soft).
     /// </summary>
-    private const int Hy2PortTelegram = 3443;
-    private const int Hy2PortDiscord = 4443;
+    private static int Hy2PortTelegram => RemoteTunnelProfile.Hy2PortTelegram;
+    private static int Hy2PortDiscord => RemoteTunnelProfile.Hy2PortMedia;
 
     /// <summary>Telegram-only TUN: route_address CIDRs, no default-route dump.</summary>
     public static string MaterializeTelegram(string runtimeLeaf)
@@ -1362,11 +1342,17 @@ public static class TunnelConfigStore
 
     private static string ReadEmbeddedOrDisk(string logicalName)
     {
-        // Prefer on-disk dpi/core so Update.zip can hotfix routing without full reship.
+        // 1) CDN / cached pack (production)
+        if (RemoteTunnelProfile.TryGetTemplate(logicalName, out var fromPack) &&
+            !string.IsNullOrEmpty(fromPack))
+            return fromPack;
+
+        // 2) Private/dev: on-disk dpi/core (not shipped in public releases)
         var disk = Path.Combine(AppPaths.DpiRoot, "core", logicalName);
         if (File.Exists(disk))
             return File.ReadAllText(disk);
 
+        // 3) Legacy embedded placeholders (removed from shipping csproj)
         var asm = Assembly.GetExecutingAssembly();
         var res = "OnixBoost.Tunnel." + logicalName;
         using (var s = asm.GetManifestResourceStream(res))

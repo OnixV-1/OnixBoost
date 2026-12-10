@@ -71,10 +71,38 @@ def main() -> int:
     engine = (ROOT / "Services" / "TunnelEngine.cs").read_text(encoding="utf-8")
     proxy = (ROOT / "Services" / "SystemProxyHelper.cs").read_text(encoding="utf-8")
     mw = (ROOT / "MainWindow.axaml.cs").read_text(encoding="utf-8")
+    remote = (ROOT / "Services" / "RemoteTunnelProfile.cs").read_text(encoding="utf-8")
+
+    need(ROOT / "Services" / "RemoteTunnelProfile.cs")
+    need(ROOT / "packaging" / "build-tunnel-pack.py")
+    if "Hy2PassXor" in store or "Hy2HostXor" in store:
+        fail("TunnelConfigStore must not embed HY2 XOR secrets — use RemoteTunnelProfile")
+    else:
+        ok("no embedded HY2 XOR in TunnelConfigStore")
+    if "RemoteTunnelProfile.EnsureAsync" not in mw:
+        fail("PowerOn must call RemoteTunnelProfile.EnsureAsync")
+    else:
+        ok("PowerOn loads RemoteTunnelProfile")
+    if "RemoteTunnelProfile.EnsureAsync" not in engine:
+        fail("TunnelEngine.StartProfile must EnsureAsync before materialize")
+    else:
+        ok("TunnelEngine loads RemoteTunnelProfile")
+    if "OBTP" not in remote or "tunnel.pack" not in remote:
+        fail("RemoteTunnelProfile pack format incomplete")
+    else:
+        ok("RemoteTunnelProfile pack format present")
+
+    # Shipping tree must not contain tunnel JSON (CDN pack only)
+    shipped = list((DPI / "core").glob("client*.json")) if (DPI / "core").is_dir() else []
+    if shipped:
+        fail("publish/dpi/core still has client*.json: " + ", ".join(p.name for p in shipped))
+    else:
+        ok("publish has no client*.json (CDN pack)")
 
     for must, blob, label in (
         ("AppendMixedInboundToHy2", store, "store"),
         ("ScrubRuntimeLeaf", store, "store"),
+        ("RemoteTunnelProfile", store, "store"),
         ("EnableMediaPac", engine, "engine"),
         ("DisableMediaPac", engine, "engine"),
         ("TunnelKind", engine, "engine"),

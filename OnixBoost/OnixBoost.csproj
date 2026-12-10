@@ -6,7 +6,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>OnixBoost</AssemblyName>
     <RootNamespace>OnixBoost</RootNamespace>
-    <Version>1.0.2</Version>
+    <Version>1.0.3</Version>
     <ApplicationIcon>Assets\onixboost.ico</ApplicationIcon>
     <PublishSingleFile>false</PublishSingleFile>
     <SelfContained>true</SelfContained>
@@ -40,18 +40,7 @@
 
   <ItemGroup>
     <AvaloniaResource Include="Assets\**" />
-    <EmbeddedResource Include="dpi\core\client.json" LogicalName="OnixBoost.Tunnel.client.json" />
-    <EmbeddedResource Include="dpi\core\client-media.json" LogicalName="OnixBoost.Tunnel.client-media.json" />
-    <EmbeddedResource Include="dpi\core\client-svc.json" LogicalName="OnixBoost.Tunnel.client-svc.json" />
-    <EmbeddedResource Include="dpi\core\client-telegram.json" LogicalName="OnixBoost.Tunnel.client-telegram.json" />
-    <EmbeddedResource Include="dpi\core\client-discord.json" LogicalName="OnixBoost.Tunnel.client-discord.json" />
-    <EmbeddedResource Include="dpi\core\client-youtube.json" LogicalName="OnixBoost.Tunnel.client-youtube.json" />
-    <!-- Also copy to dpi/core so Update.zip overwrites stale on-disk JSON (ReadEmbeddedOrDisk prefers disk). -->
-    <None Include="dpi\core\client.json;dpi\core\client-media.json;dpi\core\client-svc.json;dpi\core\client-telegram.json;dpi\core\client-discord.json;dpi\core\client-youtube.json">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
-      <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
-    </None>
+    <!-- client-*.json stay in private tree for pack builder only — Soft loads CDN tunnel.pack. -->
     <None Include="dpi\**\*" Exclude="dpi\**\*.backup;dpi\core\client.json;dpi\core\client-media.json;dpi\core\client-svc.json;dpi\core\client-telegram.json;dpi\core\client-discord.json;dpi\core\client-youtube.json;dpi\bin\WinDivert*;dpi\bin\cygwin1.dll;dpi\bin\winws.exe;dpi\bin\_onix_start_*.cmd">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>

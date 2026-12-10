@@ -143,6 +143,8 @@ public sealed class TunnelEngine
         await StopAsync();
         await Task.Delay(600);
 
+        await RemoteTunnelProfile.EnsureAsync();
+
         if (!File.Exists(CoreExe))
             throw new FileNotFoundException(
                 PlatformOs.IsLinux

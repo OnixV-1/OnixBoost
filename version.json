@@ -1,7 +1,8 @@
 {
-  "version": "1.0.2",
+  "version": "1.0.3",
   "url": "https://in.v-onix.com/onixboost/OnixBoost-Setup.exe",
   "zip": "https://in.v-onix.com/onixboost/OnixBoost-Update.zip",
+  "tunnel": "https://in.v-onix.com/onixboost/tunnel.pack",
   "url_nl": "http://31.42.177.124/onixboost/OnixBoost-Setup.exe",
   "zip_nl": "http://31.42.177.124/onixboost/OnixBoost-Update.zip",
   "mirrors": [
@@ -12,5 +13,5 @@
     "http://31.42.177.124/onixboost",
     "http://31.42.177.124:8891"
   ],
-  "notes": "Секреты убраны из JSON в репозитории + ротация HY2-пароля.\n\n• IP/password больше не лежат открытым текстом в dpi/core/*.json\n• Удалён неиспользуемый client-twitch.json\n• Пароль HY2 на сервере сменён (старый из публичной истории больше не действует)\n\nТакже из 1.0.1: ИИ без тормозов для остальных сайтов (TUN вместо системного PAC, если включён только ИИ).\n\nWindows 10/11 · Setup от администратора · только с официальных Releases."
+  "notes": "Сетевой профиль вынесен из исходников на CDN (tunnel.pack).\n\n• client-*.json и HY2 host/password больше не в публичном репо и не в Setup\n• Soft качает зашифрованный tunnel.pack с зеркал при включении\n• Ротация секретов без пересборки клиентов — обновляется только pack\n\nТакже: ИИ без тормозов (1.0.1), scrub JSON + ротация пароля (1.0.2).\n\nWindows 10/11 · Setup от администратора · только с официальных Releases."
 }
