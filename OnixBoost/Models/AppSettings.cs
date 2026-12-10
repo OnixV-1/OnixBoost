@@ -26,16 +26,16 @@ public sealed class AppSettings
     public bool FirstRunDone { get; set; }
     public bool WatchdogEnabled { get; set; } = true;
     public int WatchdogMinutes { get; set; } = 10;
-    /// <summary>Power button also starts Twitch HY2 (off by default — Twitch works in RF).</summary>
+    /// <summary>Power button also starts Twitch boost (off by default — Twitch works in RF).</summary>
     public bool PowerIncludeTwitch { get; set; } = false;
     public bool GamesEnabled { get; set; }
     /// <summary>Telegram armed for next Power ON (toggle alone does not start).</summary>
     public bool WantTelegram { get; set; }
     /// <summary>Discord Soft armed for Power (default on).</summary>
     public bool WantDiscord { get; set; } = true;
-    /// <summary>YouTube HY2 armed for Power (default on).</summary>
+    /// <summary>YouTube boost armed for Power (default on).</summary>
     public bool WantYoutube { get; set; } = true;
-    /// <summary>AI (GPT/Cursor/Grok/…) via media HY2 — TUN if AI-only, else PAC with YT.</summary>
+    /// <summary>AI (GPT/Claude/Grok/…) boost — alone or together with YouTube.</summary>
     public bool WantAi { get; set; }
     /// <summary>On launch: run Power for armed toggles.</summary>
     public bool StartBoostOnLaunch { get; set; } = true;
