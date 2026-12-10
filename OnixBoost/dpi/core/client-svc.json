@@ -31,9 +31,9 @@
     {
       "type": "hysteria2",
       "tag": "nl-hy2",
-      "server": "111.88.82.71",
+      "server": "0.0.0.0",
       "server_port": 4443,
-      "password": "L7bnAtINJsjoxOLIcljIgoORjBbfOX2sLr4XmUco",
+      "password": "",
       "tls": {
         "enabled": true,
         "server_name": "onixboost.local",

@@ -6,8 +6,10 @@ using System.Linq;
 namespace OnixBoost.Services;
 
 /// <summary>
-/// Soft (zapret/winws) hostlist for AI sites. When WantAi is on, domains are merged
-/// into list-general-user so existing Discord Soft strategies cover GPT/Cursor/Grok/…
+/// AI browser traffic is owned by media HY2 (mixed+PAC or AI-only TUN).
+/// Soft/winws hostlist must NOT include AI domains — that made WinDivert heavier
+/// and slowed unrelated TLS when Discord Soft was on.
+/// This helper only strips a leftover managed block from older builds.
 /// </summary>
 public static class AiSoftLists
 {
@@ -45,7 +47,7 @@ public static class AiSoftLists
             Directory.CreateDirectory(AppPaths.ListsDir);
             if (File.Exists(BundledAiPath) && new FileInfo(BundledAiPath).Length > 40)
                 return;
-            var lines = new List<string> { "# OnixBoost AI Soft hostlist" };
+            var lines = new List<string> { "# OnixBoost AI Soft hostlist (reference; not injected into winws)" };
             lines.AddRange(BuiltInDomains);
             File.WriteAllLines(BundledAiPath, lines);
         }
@@ -65,52 +67,59 @@ public static class AiSoftLists
         return fromFile.Count > 0 ? fromFile : BuiltInDomains;
     }
 
-    /// <summary>Merge or strip AI domains from Soft list-general-user.txt.</summary>
+    /// <summary>
+    /// Strip legacy AI block from Soft list. Never inject — HY2 owns ChatGPT/Claude/….
+    /// </summary>
     public static void ApplyWantAi(bool wantAi)
     {
+        _ = wantAi;
         try
         {
             EnsureBundledFile();
             Directory.CreateDirectory(AppPaths.ListsDir);
-            var existing = File.Exists(UserListPath)
-                ? File.ReadAllLines(UserListPath).ToList()
-                : new List<string> { "# OnixBoost user sites — one domain per line" };
+            if (!File.Exists(UserListPath))
+                return;
 
-            // Strip previous managed block + any stray AI domains we manage
+            var existing = File.ReadAllLines(UserListPath).ToList();
             var aiSet = new HashSet<string>(ReadAiDomains(), StringComparer.OrdinalIgnoreCase);
             var cleaned = new List<string>();
             var inBlock = false;
+            var changed = false;
             foreach (var line in existing)
             {
                 var t = line.Trim();
                 if (t.Equals(BeginMark, StringComparison.Ordinal))
                 {
                     inBlock = true;
+                    changed = true;
                     continue;
                 }
                 if (t.Equals(EndMark, StringComparison.Ordinal))
                 {
                     inBlock = false;
+                    changed = true;
                     continue;
                 }
-                if (inBlock) continue;
-                if (t.Length > 0 && !t.StartsWith('#') && aiSet.Contains(t))
+                if (inBlock)
+                {
+                    changed = true;
                     continue;
+                }
+                if (t.Length > 0 && !t.StartsWith('#') && aiSet.Contains(t))
+                {
+                    changed = true;
+                    continue;
+                }
                 cleaned.Add(line);
             }
 
-            if (wantAi)
-            {
-                cleaned.Add(BeginMark);
-                cleaned.Add("# Soft (zapret) for ChatGPT / Claude / Gemini / Grok / Cursor / …");
-                foreach (var d in aiSet.OrderBy(x => x, StringComparer.Ordinal))
-                    cleaned.Add(d);
-                cleaned.Add(EndMark);
-            }
+            if (!changed)
+                return;
 
             var tmp = UserListPath + ".tmp";
             File.WriteAllLines(tmp, cleaned);
             File.Move(tmp, UserListPath, overwrite: true);
+            Logger.Info("AI Soft hostlist stripped (HY2 owns AI; winws stays lean)");
         }
         catch (Exception ex)
         {

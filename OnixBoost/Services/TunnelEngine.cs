@@ -27,6 +27,7 @@ public sealed class TunnelEngine
     private string? _activeProfile;
     private string? _liveConfigPath;
     private bool _pacEnabled;
+    private bool _aiTunActive;
 
     public TunnelEngine(TunnelKind kind) => _kind = kind;
 
@@ -60,6 +61,9 @@ public sealed class TunnelEngine
 
     private bool NeedsTunCaps =>
         _kind is TunnelKind.Telegram or TunnelKind.Discord;
+
+    private static bool MediaAiTun(bool youtube, bool twitch, bool discord, bool ai) =>
+        TunnelConfigStore.MediaUsesAiTun(youtube, twitch, discord, ai);
 
     public Task StartAsync() =>
         StartMediaAsync(youtube: true, twitch: false);
@@ -180,7 +184,8 @@ public sealed class TunnelEngine
             catch { /* version probe optional */ }
         }
 
-        if (PlatformOs.IsWindows && TunnelConfigStore.NeedsWintun(telegram))
+        var aiTun = _kind == TunnelKind.Media && MediaAiTun(youtube, twitch, discord, ai);
+        if (PlatformOs.IsWindows && (TunnelConfigStore.NeedsWintun(telegram) || aiTun))
         {
             var wintun = Path.Combine(CoreDir, "wintun.dll");
             if (!File.Exists(wintun))
@@ -264,20 +269,24 @@ public sealed class TunnelEngine
             catch { }
 
             // YouTube/Twitch = mixed proxy on 127.0.0.1 — NO root/sudo.
-            // Discord/Telegram TUN need CAP_NET_ADMIN on sing-box (not Soft/nfqws).
-            if (NeedsTunCaps && !LinuxElevate.IsRoot && !LinuxElevate.TunnelCapsReady)
+            // Discord/Telegram TUN + AI-only TUN need CAP_NET_ADMIN.
+            var needsTun = NeedsTunCaps || aiTun;
+            if (needsTun && !LinuxElevate.IsRoot && !LinuxElevate.TunnelCapsReady)
             {
                 var (ok, msg) = await LinuxElevate.EnsureTunnelPrivilegesAsync();
                 if (!ok || !LinuxElevate.TunnelCapsReady)
                     throw new InvalidOperationException(
-                        (_kind == TunnelKind.Discord ? "Discord" : "Telegram") +
+                        (_kind == TunnelKind.Discord ? "Discord" :
+                            _kind == TunnelKind.Telegram ? "Telegram" : "AI") +
                         " TUN: нужны права один раз.\n" + msg);
             }
 
             // Stale iface from a crashed previous run blocks "tun create"
-            if (_kind is TunnelKind.Discord or TunnelKind.Telegram)
+            if (_kind is TunnelKind.Discord or TunnelKind.Telegram || aiTun)
             {
-                var iface = _kind == TunnelKind.Discord ? "OnixBoostDC" : "OnixBoostTG";
+                var iface = _kind == TunnelKind.Discord ? "OnixBoostDC"
+                    : _kind == TunnelKind.Telegram ? "OnixBoostTG"
+                    : "OnixBoostAI";
                 try
                 {
                     Process.Start(new ProcessStartInfo
@@ -293,18 +302,19 @@ public sealed class TunnelEngine
                 catch { /* iface absent = OK */ }
             }
         }
-        else if (PlatformOs.IsWindows && (_kind is TunnelKind.Telegram or TunnelKind.Discord))
+        else if (PlatformOs.IsWindows && (_kind is TunnelKind.Telegram or TunnelKind.Discord || aiTun))
         {
-            // Same class of failure as Linux: leftover Wintun "OnixBoostTG" →
-            // FATAL start inbound/tun[…] configure tun interface / create TUN.
-            var iface = _kind == TunnelKind.Discord ? "OnixBoostDC" : "OnixBoostTG";
+            // Leftover Wintun → FATAL start inbound/tun[…] create TUN.
+            var iface = _kind == TunnelKind.Discord ? "OnixBoostDC"
+                : _kind == TunnelKind.Telegram ? "OnixBoostTG"
+                : "OnixBoostAI";
             TryRemoveWindowsTunAdapter(iface);
         }
 
         var runArgs = "run -c \"" + rel + "\"";
-        // Media never uses sudo -n (that was breaking YT/Twitch for everyone without fix-caps).
+        // Media mixed never uses sudo; AI-only TUN may need caps like TG/Discord.
         var psi = PlatformOs.IsLinux
-            ? LinuxElevate.TunnelStartInfo(CoreExe, CoreDir, runArgs, needsTun: NeedsTunCaps)
+            ? LinuxElevate.TunnelStartInfo(CoreExe, CoreDir, runArgs, needsTun: NeedsTunCaps || aiTun)
             : new ProcessStartInfo
             {
                 FileName = CoreExe,
@@ -319,6 +329,7 @@ public sealed class TunnelEngine
         var proc = Process.Start(psi) ?? throw new InvalidOperationException("Failed to start OnixBoost core");
         _proc = proc;
         _activeProfile = profile;
+        _aiTunActive = aiTun;
 
         var logBuf = new StringBuilder();
         proc.OutputDataReceived += (_, e) => { if (e.Data != null) lock (logBuf) logBuf.AppendLine(e.Data); };
@@ -327,7 +338,8 @@ public sealed class TunnelEngine
 
         // Discord TUN + fib install needs a bit longer on Fedora than Telegram.
         // Windows Wintun create is also slower than a plain mixed-proxy start.
-        await Task.Delay(NeedsTunCaps
+        var waitTun = NeedsTunCaps || aiTun;
+        await Task.Delay(waitTun
             ? (_kind == TunnelKind.Discord ? 2800 : 1800)
             : (PlatformOs.IsWindows && (_kind is TunnelKind.Telegram or TunnelKind.Discord) ? 1600 : 900));
 
@@ -357,8 +369,8 @@ public sealed class TunnelEngine
                 "Tunnel failed to start.\n" + clean[..Math.Min(400, clean.Length)]);
         }
 
-        // PAC only for media mixed proxy — Discord/Telegram use TUN (Electron ignores PAC).
-        if (_kind == TunnelKind.Media && (youtube || twitch || ai || discord))
+        // System PAC only for mixed YT/Twitch (and AI piggy-back). AI-only uses TUN — no AutoConfigURL.
+        if (_kind == TunnelKind.Media && !aiTun && (youtube || twitch || discord || ai))
         {
             try
             {
@@ -372,13 +384,19 @@ public sealed class TunnelEngine
                 throw new InvalidOperationException("Не удалось включить системный PAC: " + ex.Message);
             }
         }
+        else if (aiTun)
+        {
+            _pacEnabled = false;
+            try { SystemProxyHelper.DisableMediaPac(); } catch { }
+        }
 
-        // Wintun often advertises 172.19.0.6 as DNS; clear it so Steam/Riot/nslookup
-        // keep using the real adapter (router), not OnixBoostTG.
+        // Wintun often advertises fake DNS; clear so Steam/nslookup keep the real adapter.
         if (_kind == TunnelKind.Telegram)
             await ClearTunAdapterDnsAsync("OnixBoostTG");
+        else if (aiTun)
+            await ClearTunAdapterDnsAsync("OnixBoostAI");
 
-        Logger.Info("NL HY2 up (" + _kind + "/" + profile + ") pid=" + proc.Id + " pac=" + _pacEnabled);
+        Logger.Info("NL HY2 up (" + _kind + "/" + profile + ") pid=" + proc.Id + " pac=" + _pacEnabled + " aiTun=" + aiTun);
     }
 
     /// <summary>Drop DNS servers from the TG Wintun NIC so it is not a system resolver.</summary>
@@ -532,6 +550,7 @@ public sealed class TunnelEngine
         {
             TunnelKind.Telegram => "OnixBoostTG",
             TunnelKind.Discord => "OnixBoostDC",
+            TunnelKind.Media when _aiTunActive => "OnixBoostAI",
             _ => null
         };
         if (PlatformOs.IsWindows && iface != null)
@@ -539,6 +558,7 @@ public sealed class TunnelEngine
 
         _proc = null;
         _activeProfile = null;
+        _aiTunActive = false;
         _liveConfigPath = null;
         TunnelConfigStore.ScrubRuntimeLeaf(RuntimeLeaf);
         return Task.CompletedTask;

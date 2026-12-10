@@ -179,6 +179,31 @@ def main() -> int:
         else:
             ok(f"simple_fake has {needle}")
 
+    # dpi/core JSON must not ship plaintext HY2 host/password (injected at runtime).
+    if (SRC_CORE / "client-twitch.json").exists():
+        fail("client-twitch.json is obsolete — remove it")
+    else:
+        ok("no obsolete client-twitch.json")
+    for p in sorted(SRC_CORE.glob("client*.json")):
+        raw = p.read_text(encoding="utf-8")
+        data = json.loads(raw)
+        if "111.88.82.71" in raw:
+            fail(f"{p.name} still contains HY2 host IP")
+            continue
+        bad_pw = False
+        for o in data.get("outbounds") or []:
+            if isinstance(o, dict) and o.get("type") == "hysteria2" and (o.get("password") or "").strip():
+                bad_pw = True
+                break
+        if bad_pw:
+            fail(f"{p.name} still contains plaintext HY2 password")
+        else:
+            ok(f"{p.name}: no plaintext HY2 secrets")
+    if 'o["password"] = Hy2Password' not in store:
+        fail("PinTunHy2Outbound must inject Hy2Password at runtime")
+    else:
+        ok("runtime HY2 password pin present")
+
     if errors:
         print(f"\n{len(errors)} check(s) failed")
         return 1

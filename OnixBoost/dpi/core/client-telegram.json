@@ -36,8 +36,7 @@
         "10.0.0.0/8",
         "172.16.0.0/12",
         "192.168.0.0/16",
-        "127.0.0.0/8",
-        "111.88.82.71/32"
+        "127.0.0.0/8"
       ]
     }
   ],
@@ -45,9 +44,9 @@
     {
       "type": "hysteria2",
       "tag": "nl-hy2",
-      "server": "111.88.82.71",
+      "server": "0.0.0.0",
       "server_port": 3443,
-      "password": "L7bnAtINJsjoxOLIcljIgoORjBbfOX2sLr4XmUco",
+      "password": "",
       "tls": {
         "enabled": true,
         "server_name": "onixboost.local",

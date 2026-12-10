@@ -35,7 +35,7 @@ public sealed class AppSettings
     public bool WantDiscord { get; set; } = true;
     /// <summary>YouTube HY2 armed for Power (default on).</summary>
     public bool WantYoutube { get; set; } = true;
-    /// <summary>AI Soft (GPT/Cursor/Grok/…) via zapret hostlist, armed for Power.</summary>
+    /// <summary>AI (GPT/Cursor/Grok/…) via media HY2 — TUN if AI-only, else PAC with YT.</summary>
     public bool WantAi { get; set; }
     /// <summary>On launch: run Power for armed toggles.</summary>
     public bool StartBoostOnLaunch { get; set; } = true;

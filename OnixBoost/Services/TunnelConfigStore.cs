@@ -108,9 +108,30 @@ public static class TunnelConfigStore
 
     // Soft HY2 terminates on DE sing-box; clients must hit RU public UDP (DNAT→DE).
     // Direct DE/FR UDP from RF is filtered — never pin Soft to DE/FR IPs.
-    private static readonly string[] Hy2ServerCidrs = { "111.88.82.71/32" };
-    /// <summary>Canonical HY2 host (RU entry). Always pinned — stale dpi/core/*.json must not keep dead VSYS/old-RU/DE IPs.</summary>
-    private const string Hy2ServerHost = "111.88.82.71";
+    // Host/password live only in code (XOR), never in dpi/core/*.json (public repo).
+    private static readonly byte[] Hy2HostXor =
+    {
+        0x7E, 0x5F, 0x58, 0x56, 0x7A, 0x57, 0x41, 0x4B, 0x46, 0x00, 0x7F, 0x48
+    };
+    private static readonly byte[] Hy2PassXor =
+    {
+        0x77, 0x1A, 0x2B, 0x3A, 0x17, 0x2D, 0x1D, 0x14, 0x23, 0x7F, 0x32, 0x3E, 0x5A, 0x48, 0x44, 0x4A,
+        0x08, 0x20, 0x11, 0x40, 0x23, 0x3A, 0x23, 0x2A, 0x3D, 0x7B, 0x0B, 0x2D, 0x70, 0x5C, 0x3B, 0x64,
+        0x2D, 0x5B, 0x24, 0x29, 0x0C, 0x01, 0x20, 0x19
+    };
+    private static readonly byte[] Hy2XorKey = Encoding.UTF8.GetBytes("OnixBoost.Hy2.v2");
+
+    private static string XorDecode(byte[] data)
+    {
+        var buf = new char[data.Length];
+        for (var i = 0; i < data.Length; i++)
+            buf[i] = (char)(data[i] ^ Hy2XorKey[i % Hy2XorKey.Length]);
+        return new string(buf);
+    }
+
+    private static string Hy2ServerHost => XorDecode(Hy2HostXor);
+    private static string Hy2Password => XorDecode(Hy2PassXor);
+    private static string[] Hy2ServerCidrs => new[] { Hy2ServerHost + "/32" };
 
     /// <summary>
     /// Split HY2 listen ports so Discord + Telegram TUNs do not share one QUIC inbound
@@ -457,8 +478,37 @@ public static class TunnelConfigStore
                         continue;
                     o["server"] = Hy2ServerHost;
                     o["server_port"] = hy2Port;
+                    o["password"] = Hy2Password;
                     if (!string.IsNullOrEmpty(iface))
                         o["bind_interface"] = iface;
+                }
+            }
+
+            // Ensure HY2 endpoint is excluded from TUN catch (placeholder JSON has no bare IP).
+            var inbounds = root["inbounds"]?.AsArray();
+            if (inbounds != null)
+            {
+                foreach (var n in inbounds)
+                {
+                    if (n is not JsonObject inbound) continue;
+                    if (!string.Equals(inbound["type"]?.GetValue<string>(), "tun",
+                            StringComparison.OrdinalIgnoreCase))
+                        continue;
+                    var excludes = inbound["route_exclude_address"] as JsonArray ?? new JsonArray();
+                    foreach (var c in Hy2ServerCidrs)
+                    {
+                        var have = false;
+                        foreach (var e in excludes)
+                        {
+                            if (string.Equals(e?.GetValue<string>(), c, StringComparison.Ordinal))
+                            {
+                                have = true;
+                                break;
+                            }
+                        }
+                        if (!have) excludes.Add(c);
+                    }
+                    inbound["route_exclude_address"] = excludes;
                 }
             }
 
@@ -475,7 +525,7 @@ public static class TunnelConfigStore
                 route.Remove("default_interface");
             }
 
-            Logger.Info($"TUN HY2 pin: server={Hy2ServerHost} port={hy2Port} iface={iface ?? "(auto)"}");
+            Logger.Info($"TUN HY2 pin: port={hy2Port} iface={iface ?? "(auto)"} (host/password injected)");
             return root.ToJsonString(IndentedJson);
         }
         catch (Exception ex)
@@ -582,7 +632,8 @@ public static class TunnelConfigStore
     };
 
     /// <summary>
-    /// YT/Twitch/AI via mixed proxy (no Windows default route, no Telegram TUN).
+    /// YT/Twitch via mixed + system PAC. AI-only → TUN domain-split (no system PAC —
+    /// AutoConfigURL was making unrelated sites feel slow). AI+YT → AI domains piggy-back on PAC.
     /// Telegram always uses <see cref="MaterializeTelegram"/> in a separate process.
     /// </summary>
     public static string MaterializeService(
@@ -599,6 +650,10 @@ public static class TunnelConfigStore
         _ = telegram;
         if (!youtube && !twitch && !discord && !ai)
             throw new InvalidOperationException("MaterializeService requires youtube, twitch, discord, and/or ai");
+
+        // AI alone: TUN + domain_suffix → HY2, final direct. No WinINET PAC.
+        if (ai && !youtube && !twitch && !discord)
+            return MaterializeAiTun(runtimeLeaf);
 
         var json = ReadEmbeddedOrDisk("client-svc.json");
         // PAC already selects hosts; everything that hits mixed goes to HY2.
@@ -618,6 +673,24 @@ public static class TunnelConfigStore
         Logger.Info($"media PROXY+PAC: yt={youtube} tw={twitch} discord={discord} ai={ai} (tg=separate)");
         return WriteRuntime(json, runtimeLeaf);
     }
+
+    /// <summary>
+    /// AI-only HY2 via TUN sniff/domain rules — avoids system PAC slowing every browser request.
+    /// </summary>
+    public static string MaterializeAiTun(string runtimeLeaf)
+    {
+        var json = ReadEmbeddedOrDisk("client-svc.json");
+        json = ReplaceMixedWithAiTun(json);
+        json = PinTunHy2Outbound(json, Hy2PortDiscord);
+        json = AppendDomainHy2(json, AiDomains);
+        json = PatchAiDnsViaHy2(json);
+        json = ForceFinalDirect(json);
+        Logger.Info("media AI TUN: OnixBoostAI domain→HY2 (no system PAC)");
+        return WriteRuntime(json, runtimeLeaf);
+    }
+
+    public static bool MediaUsesAiTun(bool youtube, bool twitch, bool discord, bool ai) =>
+        ai && !youtube && !twitch && !discord;
 
     /// <summary>Wintun only on Windows when Telegram TUN is in the profile (YT/TW proxy needs no TUN).</summary>
     public static bool NeedsWintun(bool telegram) =>
@@ -691,6 +764,140 @@ public static class TunnelConfigStore
         catch (Exception ex)
         {
             Logger.Error("AppendMixedInboundToHy2: " + ex.Message);
+            return json;
+        }
+    }
+
+    /// <summary>Swap mixed:17890 for TUN OnixBoostAI (AI-only, no system PAC).</summary>
+    private static string ReplaceMixedWithAiTun(string json)
+    {
+        try
+        {
+            var root = JsonNode.Parse(json);
+            if (root is null) return json;
+
+            root["inbounds"] = new JsonArray
+            {
+                new JsonObject
+                {
+                    ["type"] = "tun",
+                    ["tag"] = "tun-ai",
+                    ["interface_name"] = "OnixBoostAI",
+                    ["address"] = new JsonArray("172.19.0.17/30"),
+                    ["mtu"] = 1280,
+                    ["auto_route"] = true,
+                    ["strict_route"] = false,
+                    ["stack"] = "system",
+                    ["route_exclude_address"] = new JsonArray(
+                        "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16",
+                        "127.0.0.0/8", "169.254.0.0/16", "224.0.0.0/4")
+                }
+            };
+
+            var rules = root["route"]?["rules"]?.AsArray() ?? new JsonArray();
+            var kept = new JsonArray();
+            foreach (var r in rules)
+            {
+                if (r is null) continue;
+                var inbound = r["inbound"]?.GetValue<string>();
+                if (inbound == "mixed-media") continue;
+                kept.Add(r);
+            }
+            kept.Insert(0, new JsonObject
+            {
+                ["inbound"] = "tun-ai",
+                ["action"] = "sniff",
+                ["timeout"] = "500ms"
+            });
+            if (root["route"] is not JsonObject route)
+            {
+                route = new JsonObject();
+                root["route"] = route;
+            }
+            route["rules"] = kept;
+            return root.ToJsonString(IndentedJson);
+        }
+        catch (Exception ex)
+        {
+            Logger.Error("ReplaceMixedWithAiTun: " + ex.Message);
+            return json;
+        }
+    }
+
+    /// <summary>Resolve AI names via 8.8.8.8 through HY2 — ISP DNS often poisons them.</summary>
+    private static string PatchAiDnsViaHy2(string json)
+    {
+        try
+        {
+            var root = JsonNode.Parse(json);
+            if (root is null) return json;
+            if (root["dns"] is not JsonObject dns)
+                return json;
+
+            var servers = dns["servers"]?.AsArray() ?? new JsonArray();
+            var hasHy2Dns = false;
+            foreach (var s in servers)
+            {
+                if (s?["tag"]?.GetValue<string>() == "dns-hy2")
+                {
+                    hasHy2Dns = true;
+                    break;
+                }
+            }
+
+            if (!hasHy2Dns)
+            {
+                servers.Add(new JsonObject
+                {
+                    ["type"] = "udp",
+                    ["tag"] = "dns-hy2",
+                    ["server"] = "8.8.8.8",
+                    ["detour"] = "nl-hy2"
+                });
+                dns["servers"] = servers;
+            }
+
+            // Local UDP resolver for everything else — don't force all DNS through HY2.
+            var hasLocal = false;
+            foreach (var s in servers)
+            {
+                if (s?["tag"]?.GetValue<string>() == "dns-local")
+                {
+                    hasLocal = true;
+                    break;
+                }
+            }
+            if (!hasLocal)
+            {
+                servers.Insert(0, new JsonObject
+                {
+                    ["type"] = "udp",
+                    ["tag"] = "dns-local",
+                    ["server"] = "8.8.8.8"
+                });
+                dns["servers"] = servers;
+            }
+
+            var arr = new JsonArray();
+            foreach (var d in AiDomains)
+                arr.Add(d);
+
+            var rules = dns["rules"]?.AsArray() ?? new JsonArray();
+            rules.Insert(0, new JsonObject
+            {
+                ["domain_suffix"] = arr,
+                ["server"] = "dns-hy2"
+            });
+            dns["rules"] = rules;
+            dns["final"] = "dns-local";
+            try { dns.Remove("strategy"); } catch { }
+            if (root["route"] is JsonObject route)
+                route["default_domain_resolver"] = "dns-local";
+            return root.ToJsonString(IndentedJson);
+        }
+        catch (Exception ex)
+        {
+            Logger.Error("PatchAiDnsViaHy2: " + ex.Message);
             return json;
         }
     }

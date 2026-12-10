@@ -6,7 +6,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>OnixBoost</AssemblyName>
     <RootNamespace>OnixBoost</RootNamespace>
-    <Version>1.0.0</Version>
+    <Version>1.0.2</Version>
     <ApplicationIcon>Assets\onixboost.ico</ApplicationIcon>
     <PublishSingleFile>false</PublishSingleFile>
     <SelfContained>true</SelfContained>
@@ -45,15 +45,14 @@
     <EmbeddedResource Include="dpi\core\client-svc.json" LogicalName="OnixBoost.Tunnel.client-svc.json" />
     <EmbeddedResource Include="dpi\core\client-telegram.json" LogicalName="OnixBoost.Tunnel.client-telegram.json" />
     <EmbeddedResource Include="dpi\core\client-discord.json" LogicalName="OnixBoost.Tunnel.client-discord.json" />
-    <EmbeddedResource Include="dpi\core\client-twitch.json" LogicalName="OnixBoost.Tunnel.client-twitch.json" />
     <EmbeddedResource Include="dpi\core\client-youtube.json" LogicalName="OnixBoost.Tunnel.client-youtube.json" />
     <!-- Also copy to dpi/core so Update.zip overwrites stale on-disk JSON (ReadEmbeddedOrDisk prefers disk). -->
-    <None Include="dpi\core\client.json;dpi\core\client-media.json;dpi\core\client-svc.json;dpi\core\client-telegram.json;dpi\core\client-discord.json;dpi\core\client-twitch.json;dpi\core\client-youtube.json">
+    <None Include="dpi\core\client.json;dpi\core\client-media.json;dpi\core\client-svc.json;dpi\core\client-telegram.json;dpi\core\client-discord.json;dpi\core\client-youtube.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
       <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
     </None>
-    <None Include="dpi\**\*" Exclude="dpi\**\*.backup;dpi\core\client.json;dpi\core\client-media.json;dpi\core\client-svc.json;dpi\core\client-telegram.json;dpi\core\client-discord.json;dpi\core\client-twitch.json;dpi\core\client-youtube.json;dpi\bin\WinDivert*;dpi\bin\cygwin1.dll;dpi\bin\winws.exe;dpi\bin\_onix_start_*.cmd">
+    <None Include="dpi\**\*" Exclude="dpi\**\*.backup;dpi\core\client.json;dpi\core\client-media.json;dpi\core\client-svc.json;dpi\core\client-telegram.json;dpi\core\client-discord.json;dpi\core\client-youtube.json;dpi\bin\WinDivert*;dpi\bin\cygwin1.dll;dpi\bin\winws.exe;dpi\bin\_onix_start_*.cmd">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
       <ExcludeFromSingleFile>true</ExcludeFromSingleFile>

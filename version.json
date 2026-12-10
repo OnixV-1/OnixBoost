@@ -1,5 +1,5 @@
 {
-  "version": "1.0.0",
+  "version": "1.0.2",
   "url": "https://in.v-onix.com/onixboost/OnixBoost-Setup.exe",
   "zip": "https://in.v-onix.com/onixboost/OnixBoost-Update.zip",
   "url_nl": "http://31.42.177.124/onixboost/OnixBoost-Setup.exe",
@@ -12,5 +12,5 @@
     "http://31.42.177.124/onixboost",
     "http://31.42.177.124:8891"
   ],
-  "notes": "OnixBoost 1.0 — Discord, YouTube, Telegram, ИИ"
+  "notes": "Секреты убраны из JSON в репозитории + ротация HY2-пароля.\n\n• IP/password больше не лежат открытым текстом в dpi/core/*.json\n• Удалён неиспользуемый client-twitch.json\n• Пароль HY2 на сервере сменён (старый из публичной истории больше не действует)\n\nТакже из 1.0.1: ИИ без тормозов для остальных сайтов (TUN вместо системного PAC, если включён только ИИ).\n\nWindows 10/11 · Setup от администратора · только с официальных Releases."
 }

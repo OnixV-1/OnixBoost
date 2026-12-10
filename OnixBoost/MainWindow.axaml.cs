@@ -2208,8 +2208,8 @@ public partial class MainWindow : Window
                 StatusText.Foreground = new SolidColorBrush(Color.Parse("#F5B942"));
             }
 
-            // Soft = Discord DPI. AI browser traffic goes via media HY2+PAC (Soft alone
-            // often fails Cloudflare ChatGPT in RU — see «Unable to load site»).
+            // Soft = Discord DPI only. AI = media HY2 (TUN if AI-only, else PAC with YT).
+            // Soft hostlist must stay free of AI domains (WinDivert overhead).
             AiSoftLists.ApplyWantAi(_settings.WantAi);
             if (_settings.WantDiscord && !_discordOn)
             {
@@ -2237,8 +2237,14 @@ public partial class MainWindow : Window
                     await RebuildMediaTunnelAsync(CancellationToken.None, forceAi: true);
                     _aiOn = _aiTunnelOwned && _tunnelMedia.IsRunning;
                     _aiFail = !_aiOn;
-                    if (_aiOn) Log("AI HY2+PAC ON (chatgpt.com → mixed:17890)");
-                    else Log("AI HY2+PAC failed to start");
+                    if (_aiOn)
+                    {
+                        var withYt = _youtubeOn || _twitchOn;
+                        Log(withYt
+                            ? "AI HY2+PAC ON (piggy-back on media PAC)"
+                            : "AI HY2+TUN ON (OnixBoostAI, no system PAC)");
+                    }
+                    else Log("AI HY2 failed to start");
                 }
                 catch (Exception ex)
                 {
