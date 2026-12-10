@@ -26,18 +26,24 @@ public partial class App : Application
             if (Program.StartInTray)
             {
                 // Autostart: services start in background, UI stays in tray near the clock.
+                // One-shot hide on first Opened — must NOT stay subscribed or «Открыть»
+                // from tray re-fires Opened and immediately hides the window again.
                 MainWnd.ShowInTaskbar = false;
                 MainWnd.Opacity = 0; // avoid a one-frame flash before Hide
-                MainWnd.Opened += (_, _) =>
+                EventHandler? bootHide = null;
+                bootHide = (_, _) =>
                 {
                     try
                     {
+                        if (bootHide != null)
+                            MainWnd.Opened -= bootHide;
                         MainWnd.Hide();
                         MainWnd.ShowInTaskbar = false;
                         MainWnd.Opacity = 1;
                     }
                     catch { }
                 };
+                MainWnd.Opened += bootHide;
             }
             TrayRemote = new TrayRemoteWindow();
             Program.StartSingleInstanceWatcher();
@@ -130,15 +136,23 @@ public partial class App : Application
         catch { }
     }
 
-    private static void ShowMain()
+    public static void ShowMain()
     {
         if (MainWnd == null) return;
-        MainWnd.Opacity = 1;
-        MainWnd.ShowInTaskbar = true;
-        MainWnd.Show();
-        MainWnd.WindowState = WindowState.Normal;
-        MainWnd.Activate();
-        MainWnd.Topmost = true;
-        MainWnd.Topmost = false;
+        try
+        {
+            MainWnd.Opacity = 1;
+            MainWnd.ShowInTaskbar = true;
+            if (MainWnd.WindowState == WindowState.Minimized)
+                MainWnd.WindowState = WindowState.Normal;
+            MainWnd.Show();
+            MainWnd.WindowState = WindowState.Normal;
+            MainWnd.Activate();
+            // Nudge Win32 focus after tray/elevated start
+            MainWnd.Topmost = true;
+            MainWnd.Topmost = false;
+            MainWnd.Focus();
+        }
+        catch { }
     }
 }
