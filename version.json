@@ -1,5 +1,5 @@
 {
-  "version": "1.0.3",
+  "version": "1.0.5",
   "url": "https://in.v-onix.com/onixboost/OnixBoost-Setup.exe",
   "zip": "https://in.v-onix.com/onixboost/OnixBoost-Update.zip",
   "tunnel": "https://in.v-onix.com/onixboost/tunnel.pack",
@@ -13,5 +13,5 @@
     "http://31.42.177.124/onixboost",
     "http://31.42.177.124:8891"
   ],
-  "notes": "Служебный профиль сети вынесен из исходников на CDN.\n\n• Конфиги и доступы больше не в публичном репо и не в Setup\n• Soft подтягивает профиль с зеркал при включении\n• Смена доступов на сервере — без обязательной пересборки клиента\n\nТакже: ИИ без тормозов (1.0.1), scrub JSON + ротация пароля (1.0.2).\n\nWindows 10/11 · Setup от администратора · только с официальных Releases."
+  "notes": "OnixBoost 1.0 — Discord, YouTube, Telegram, ИИ\n\n1.0.5: исправлены выход из трея и «Обновить». Нажмите Обновить и подтвердите UAC — Soft перезапустится сам.\n\nWindows 10/11 · Setup от администратора · только с официальных Releases."
 }
