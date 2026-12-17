@@ -6,7 +6,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>OnixBoost</AssemblyName>
     <RootNamespace>OnixBoost</RootNamespace>
-    <Version>1.0.8</Version>
+    <Version>1.0.9</Version>
     <Product>OnixV Soft</Product>
     <AssemblyTitle>OnixV Soft</AssemblyTitle>
     <Title>OnixV Soft</Title>
@@ -43,6 +43,11 @@
 
   <ItemGroup>
     <AvaloniaResource Include="Assets\**" />
+    <!-- Standalone .ico for desktop shortcuts (Installer IconLocation) -->
+    <None Include="Assets\onixboost.ico">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </None>
     <!-- client-*.json stay in private tree for pack builder only — Soft loads CDN tunnel.pack. -->
     <None Include="dpi\**\*" Exclude="dpi\**\*.backup;dpi\core\client.json;dpi\core\client-media.json;dpi\core\client-svc.json;dpi\core\client-telegram.json;dpi\core\client-discord.json;dpi\core\client-youtube.json;dpi\bin\WinDivert*;dpi\bin\cygwin1.dll;dpi\bin\winws.exe;dpi\bin\_onix_start_*.cmd">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>

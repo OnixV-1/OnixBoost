@@ -1,5 +1,5 @@
 {
-  "version": "1.0.8",
+  "version": "1.0.9",
   "url": "https://in.v-onix.com/onixboost/OnixBoost-Setup.exe",
   "zip": "https://in.v-onix.com/onixboost/OnixBoost-Update.zip",
   "tunnel": "https://in.v-onix.com/onixboost/tunnel.pack",
@@ -12,5 +12,5 @@
     "http://111.88.82.71/onixboost",
     "http://31.42.177.124/onixboost"
   ],
-  "notes": "OnixV · SOFT 1.0.8\n\nИконка: твой light-mark (серебристый squircle + чёрная V)."
+  "notes": "OnixV · SOFT 1.0.9\n\n- Скрин/ассеты README обновлены\n- Ярлык: OnixV Soft + light-mark ico (старый OnixBoost.lnk удаляется)\n- Реклама бота: лого Private orb (не Soft)\n- На champagne/золоте текст чёрный, при hover — белый"
 }

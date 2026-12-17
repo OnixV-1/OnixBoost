@@ -20,9 +20,10 @@ internal sealed class InstallOptions
 
 internal static class Installer
 {
-    public const string AppName = "OnixBoost";
-    public static readonly string DefaultInstallDir = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), AppName);
+    public const string AppName = "OnixV Soft";
+    public const string AppNameLegacy = "OnixBoost";
+    // Keep latin path for DPI/WinDivert reliability (no Cyrillic in install dir)
+    public static readonly string DefaultInstallDir = @"C:\OnixBoost";
     public static readonly string SetupLog = Path.Combine(Path.GetTempPath(), "onixboost-setup.log");
 
     public static string AppVersion
@@ -325,21 +326,34 @@ internal static class Installer
         if (!File.Exists(exe))
             throw new FileNotFoundException("OnixBoost.exe не найден после распаковки", exe);
 
+        // Drop legacy OnixBoost.lnk so desktop isn't stuck on old name/icon
+        var desktop = Environment.GetFolderPath(Environment.SpecialFolder.CommonDesktopDirectory);
+        TryDelete(Path.Combine(desktop, "OnixBoost.lnk"));
+        TryDelete(Path.Combine(desktop, AppNameLegacy + ".lnk"));
+        var userDesktop = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
+        TryDelete(Path.Combine(userDesktop, "OnixBoost.lnk"));
+        TryDelete(Path.Combine(userDesktop, AppNameLegacy + ".lnk"));
+
         if (opt.DesktopShortcut)
         {
-            var desktop = Environment.GetFolderPath(Environment.SpecialFolder.CommonDesktopDirectory);
-            TryDelete(Path.Combine(desktop, "OnixBoost.lnk"));
-            WriteShortcut(Path.Combine(desktop, "OnixBoost.lnk"), exe, opt.InstallDir);
+            WriteShortcut(Path.Combine(desktop, AppName + ".lnk"), exe, opt.InstallDir);
+            try { WriteShortcut(Path.Combine(userDesktop, AppName + ".lnk"), exe, opt.InstallDir); } catch { }
         }
 
         if (opt.StartMenuShortcut)
         {
-            var startMenu = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.CommonStartMenu), "Programs", AppName);
+            var programs = Environment.GetFolderPath(Environment.SpecialFolder.CommonStartMenu);
+            foreach (var folder in new[] { AppName, AppNameLegacy })
+            {
+                var legacyDir = Path.Combine(programs, "Programs", folder);
+                TryDelete(Path.Combine(legacyDir, "OnixBoost.lnk"));
+                TryDelete(Path.Combine(legacyDir, AppNameLegacy + ".lnk"));
+            }
+            var startMenu = Path.Combine(programs, "Programs", AppName);
             Directory.CreateDirectory(startMenu);
             TryDelete(Path.Combine(startMenu, "OnixBoost.lnk"));
-            WriteShortcut(Path.Combine(startMenu, "OnixBoost.lnk"), exe, opt.InstallDir);
-            WriteShortcut(Path.Combine(startMenu, "Удалить OnixBoost.lnk"),
+            WriteShortcut(Path.Combine(startMenu, AppName + ".lnk"), exe, opt.InstallDir);
+            WriteShortcut(Path.Combine(startMenu, "Удалить " + AppName + ".lnk"),
                 Environment.ProcessPath ?? Path.Combine(opt.InstallDir, "OnixBoost-Setup.exe"),
                 opt.InstallDir, "/uninstall");
         }
@@ -363,10 +377,19 @@ internal static class Installer
         sc.WorkingDirectory = workDir;
         if (!string.IsNullOrEmpty(args))
             sc.Arguments = args;
-        sc.Description = "OnixBoost";
-        var ico = Path.Combine(workDir, "OnixBoost.exe");
-        if (File.Exists(ico))
-            sc.IconLocation = ico + ",0";
+        sc.Description = "OnixV · SOFT";
+        // Prefer standalone .ico (light squircle mark); fallback to exe embedded icon
+        var icoFile = Path.Combine(workDir, "onixboost.ico");
+        if (!File.Exists(icoFile))
+            icoFile = Path.Combine(workDir, "Assets", "onixboost.ico");
+        if (File.Exists(icoFile))
+            sc.IconLocation = icoFile + ",0";
+        else
+        {
+            var exeIco = Path.Combine(workDir, "OnixBoost.exe");
+            if (File.Exists(exeIco))
+                sc.IconLocation = exeIco + ",0";
+        }
         sc.Save();
     }
 
@@ -382,31 +405,38 @@ internal static class Installer
                 RedirectStandardOutput = true,
                 RedirectStandardError = true,
             };
-            psi.ArgumentList.Add("/Query");
-            psi.ArgumentList.Add("/TN");
-            psi.ArgumentList.Add(AppName);
-            using var p = Process.Start(psi);
-            if (p == null) return false;
-            p.WaitForExit(8000);
-            if (p.ExitCode == 0) return true;
+            foreach (var tn in new[] { AppNameLegacy, AppName })
+            {
+                psi.ArgumentList.Clear();
+                psi.ArgumentList.Add("/Query");
+                psi.ArgumentList.Add("/TN");
+                psi.ArgumentList.Add(tn);
+                using var p = Process.Start(psi);
+                if (p == null) continue;
+                p.WaitForExit(8000);
+                if (p.ExitCode == 0) return true;
+            }
         }
         catch { }
 
         // Legacy Run keys (pre-1.0.2)
-        try
+        foreach (var name in new[] { AppNameLegacy, AppName })
         {
-            using var key = Registry.LocalMachine.OpenSubKey(
-                @"Software\Microsoft\Windows\CurrentVersion\Run");
-            if (key?.GetValue(AppName) != null) return true;
+            try
+            {
+                using var key = Registry.LocalMachine.OpenSubKey(
+                    @"Software\Microsoft\Windows\CurrentVersion\Run");
+                if (key?.GetValue(name) != null) return true;
+            }
+            catch { }
+            try
+            {
+                using var key = Registry.CurrentUser.OpenSubKey(
+                    @"Software\Microsoft\Windows\CurrentVersion\Run");
+                if (key?.GetValue(name) != null) return true;
+            }
+            catch { }
         }
-        catch { }
-        try
-        {
-            using var key = Registry.CurrentUser.OpenSubKey(
-                @"Software\Microsoft\Windows\CurrentVersion\Run");
-            if (key?.GetValue(AppName) != null) return true;
-        }
-        catch { }
         return false;
     }
 
@@ -474,7 +504,7 @@ internal static class Installer
                     };
                     psi.ArgumentList.Add("/Create");
                     psi.ArgumentList.Add("/TN");
-                    psi.ArgumentList.Add(AppName);
+                    psi.ArgumentList.Add(AppNameLegacy); // keep latin task id for upgrades
                     psi.ArgumentList.Add("/XML");
                     psi.ArgumentList.Add(tmp);
                     psi.ArgumentList.Add("/F");
@@ -506,7 +536,7 @@ internal static class Installer
                 psi.ArgumentList.Add("/Delete");
                 psi.ArgumentList.Add("/F");
                 psi.ArgumentList.Add("/TN");
-                psi.ArgumentList.Add(AppName);
+                psi.ArgumentList.Add(AppNameLegacy);
                 using var p = Process.Start(psi);
                 p?.WaitForExit(8000);
                 Log("autostart task off");
@@ -523,6 +553,7 @@ internal static class Installer
             {
                 using var key = root.OpenSubKey(
                     @"Software\Microsoft\Windows\CurrentVersion\Run", writable: true);
+                key?.DeleteValue(AppNameLegacy, throwOnMissingValue: false);
                 key?.DeleteValue(AppName, throwOnMissingValue: false);
             }
             catch { }
@@ -535,7 +566,7 @@ internal static class Installer
         using var key = Registry.LocalMachine.CreateSubKey(keyPath)
             ?? throw new InvalidOperationException("Не удалось записать Uninstall в реестр");
         var setup = Path.Combine(installDir, "OnixBoost-Setup.exe");
-        key.SetValue("DisplayName", "OnixBoost");
+        key.SetValue("DisplayName", "OnixV Soft");
         key.SetValue("DisplayVersion", AppVersion);
         key.SetValue("Publisher", "OnixV");
         key.SetValue("InstallLocation", installDir);

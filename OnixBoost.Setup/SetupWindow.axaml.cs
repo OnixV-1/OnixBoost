@@ -50,7 +50,7 @@ public partial class SetupWindow : Window
         {
             var folders = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
             {
-                Title = "Папка установки OnixBoost",
+                Title = "Папка установки OnixV Soft",
                 AllowMultiple = false
             });
             if (folders.Count == 0) return;
@@ -102,7 +102,7 @@ public partial class SetupWindow : Window
 
         _busy = true;
         ShowPage(Page.Progress);
-        ProgressLabel.Text = "Установка OnixBoost…";
+        ProgressLabel.Text = "Установка OnixV Soft…";
         ProgressDetail.Text = "Подготовка…";
         ProgressBar.IsIndeterminate = true;
 
@@ -119,7 +119,7 @@ public partial class SetupWindow : Window
                 });
             });
 
-            DoneDetail.Text = "OnixBoost установлен в:\n" + opt.InstallDir
+            DoneDetail.Text = "OnixV Soft установлен в:\n" + opt.InstallDir
                 + (opt.Autostart ? "\n\nАвтозапуск с Windows включён." : "");
             ShowPage(Page.Done);
             if (opt.LaunchAfter)

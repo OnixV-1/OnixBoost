@@ -118,9 +118,19 @@
       <Setter Property="Background" Value="Transparent"/>
       <Setter Property="Foreground" Value="#0A0A0A"/>
     </Style>
+    <Style Selector="Button.tabBtn.on:pointerover">
+      <Setter Property="Foreground" Value="#FFFFFF"/>
+    </Style>
     <Style Selector="Button.tabBtn.fill.on">
       <Setter Property="Background" Value="#C8B896"/>
       <Setter Property="Foreground" Value="#0A0A0A"/>
+    </Style>
+    <Style Selector="Button.tabBtn.fill.on:pointerover">
+      <Setter Property="Foreground" Value="#FFFFFF"/>
+    </Style>
+    <Style Selector="Button.tabBtn.fill:pointerover">
+      <Setter Property="Background" Value="#C8B896"/>
+      <Setter Property="Foreground" Value="#FFFFFF"/>
     </Style>
     <Style Selector="Border.tabPill">
       <Setter Property="Background" Value="#C8B896"/>
@@ -211,11 +221,12 @@
     </Style>
     <Style Selector="Button.flatPay.accent">
       <Setter Property="Background" Value="#C8B896"/>
-      <Setter Property="Foreground" Value="#050505"/>
+      <Setter Property="Foreground" Value="#0A0A0A"/>
       <Setter Property="BorderThickness" Value="0"/>
     </Style>
     <Style Selector="Button.flatPay.accent:pointerover">
-      <Setter Property="Background" Value="#E8D0B0"/>
+      <Setter Property="Background" Value="#D4C4A0"/>
+      <Setter Property="Foreground" Value="#FFFFFF"/>
     </Style>
     <Style Selector="TextBox.glassField">
       <Setter Property="Background" Value="#14FFFFFF"/>
@@ -242,6 +253,25 @@
           </Border>
         </ControlTemplate>
       </Setter>
+    </Style>
+    <!-- Champagne / gold chips: black label, white on hover -->
+    <Style Selector="Border.goldBtn TextBlock">
+      <Setter Property="Foreground" Value="#0A0A0A"/>
+    </Style>
+    <Style Selector="Border.goldBtn:pointerover">
+      <Setter Property="Background" Value="#D4C4A0"/>
+    </Style>
+    <Style Selector="Border.goldBtn:pointerover TextBlock">
+      <Setter Property="Foreground" Value="#FFFFFF"/>
+    </Style>
+    <Style Selector="Button.goldBtn">
+      <Setter Property="Background" Value="#C8B896"/>
+      <Setter Property="Foreground" Value="#0A0A0A"/>
+      <Setter Property="BorderThickness" Value="0"/>
+    </Style>
+    <Style Selector="Button.goldBtn:pointerover">
+      <Setter Property="Background" Value="#D4C4A0"/>
+      <Setter Property="Foreground" Value="#FFFFFF"/>
     </Style>
     <Style Selector="Path.cardSpin">
       <Setter Property="Width" Value="26"/>
@@ -358,9 +388,8 @@
             <TextBlock x:Name="StatusText" Text="Готов" Foreground="#C8C3B8" FontSize="12" IsVisible="False"/>
           </StackPanel>
           <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-            <Button x:Name="UpdateBtn" Content="Обновить" Click="OnUpdate" IsVisible="False"
-                    Background="#C8B896" Foreground="White" Padding="12,7" CornerRadius="10"
-                    FontWeight="SemiBold"/>
+            <Button x:Name="UpdateBtn" Classes="goldBtn" Content="Обновить" Click="OnUpdate" IsVisible="False"
+                    Padding="12,7" CornerRadius="10" FontWeight="SemiBold"/>
             <Button x:Name="CoffeeBtn" Content="На кофе" Click="OnCoffee"
                     Background="#1A1A1A" Foreground="#E8D0B0" BorderBrush="#88C8B896" BorderThickness="1"
                     Padding="14,7" CornerRadius="10" FontWeight="Medium"/>
@@ -569,8 +598,8 @@
                   <StackPanel x:Name="DiagList" Spacing="6"/>
                 </ScrollViewer>
               </StackPanel>
-              <Button x:Name="SupportOpenChatBtn" Content="Написать в чат" Click="OnSupportOpenChat"
-                      Background="#C8B896" Foreground="White" Padding="16,12" CornerRadius="12"
+              <Button Classes="goldBtn" x:Name="SupportOpenChatBtn" Content="Написать в чат" Click="OnSupportOpenChat"
+                      Background="#C8B896" Foreground="#0A0A0A" Padding="16,12" CornerRadius="12"
                       FontWeight="SemiBold" HorizontalAlignment="Stretch"
                       HorizontalContentAlignment="Center" Margin="0,6,0,0"/>
             </StackPanel>
@@ -596,8 +625,8 @@
                          MaxHeight="42"
                          Margin="0,0,8,0"
                          VerticalContentAlignment="Center"/>
-                <Button Grid.Column="1" Content="Отправить" Click="OnSupportSend"
-                        Background="#C8B896" Foreground="White" Padding="16,10" CornerRadius="12"
+                <Button Classes="goldBtn" Grid.Column="1" Content="Отправить" Click="OnSupportSend"
+                        Background="#C8B896" Foreground="#0A0A0A" Padding="16,10" CornerRadius="12"
                         FontWeight="SemiBold" VerticalAlignment="Center"/>
               </Grid>
             </Grid>
@@ -616,9 +645,9 @@
               <TextBlock Text="Нужен доступ ко всему интернету?"
                          FontSize="12" Foreground="#D0D8E8" TextWrapping="Wrap"/>
             </StackPanel>
-            <Border Grid.Column="2" Background="#C8B896" CornerRadius="10" Padding="14,7"
+            <Border Grid.Column="2" Classes="goldBtn" Background="#C8B896" CornerRadius="10" Padding="14,7"
                     VerticalAlignment="Center" Margin="10,0,0,0" ClipToBounds="True">
-              <TextBlock Text="Открыть" FontSize="12" FontWeight="SemiBold" Foreground="White"/>
+              <TextBlock Text="Открыть" FontSize="12" FontWeight="SemiBold" Foreground="#0A0A0A"/>
             </Border>
           </Grid>
         </Button>
@@ -633,8 +662,8 @@
                      FontSize="13" Foreground="#94A3B8" TextWrapping="Wrap"/>
           <CheckBox x:Name="WizWatchCheck" IsChecked="True" Content="Следить за связью" Foreground="#E2E8F0"/>
           <CheckBox x:Name="WizTgCheck" Content="Сразу включить Telegram" Foreground="#E2E8F0"/>
-          <Button Content="Подобрать и включить" Click="OnWizardStart"
-                  Background="#C8B896" Foreground="White" Padding="16,12" CornerRadius="12"
+          <Button Classes="goldBtn" Content="Подобрать и включить" Click="OnWizardStart"
+                  Background="#C8B896" Foreground="#0A0A0A" Padding="16,12" CornerRadius="12"
                   FontWeight="SemiBold" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"/>
           <Button Content="Пропустить" Click="OnWizardSkip" Classes="toolBtn"
                   HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"/>
