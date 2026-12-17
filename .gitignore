@@ -16,3 +16,6 @@ OnixBoost/.avalonia-build-tasks/
 **/bin/
 **/obj/
 **/publish/
+
+dist/
+
