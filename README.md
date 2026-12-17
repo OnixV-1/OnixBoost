@@ -29,10 +29,14 @@ Windows 10/11 · версия **1.0**
 </p>
 
 <p>
-  <a href="https://github.com/OnixV-1/OnixBoost/releases/latest/download/OnixBoost-Setup.exe"><img alt="Windows Setup" src="https://img.shields.io/badge/Windows%20Setup.exe-C8B896?style=for-the-badge&logo=windows&logoColor=white"></a>
+  <a href="https://github.com/OnixV-1/OnixBoost/releases/latest/download/OnixV-Soft-Setup.exe"><img alt="Windows Setup" src="https://img.shields.io/badge/Windows%20Setup.exe-C8B896?style=for-the-badge&logo=windows&logoColor=white"></a>
 </p>
 
 <img src="assets/onixboost-ui.png" width="460" alt="OnixV · SOFT — Discord, YouTube, Telegram, ИИ">
+
+<p>
+  <img src="assets/setup-ui.png" width="420" alt="Мастер установки OnixV · SOFT">
+</p>
 
 </div>
 
@@ -83,9 +87,9 @@ Windows 10/11 · версия **1.0**
 
 ## Установка
 
-1. Скачайте [Setup.exe](https://github.com/OnixV-1/OnixBoost/releases/latest/download/OnixBoost-Setup.exe).
+1. Скачайте [OnixV-Soft-Setup.exe](https://github.com/OnixV-1/OnixBoost/releases/latest/download/OnixV-Soft-Setup.exe).
 2. Установите и запустите **от имени администратора**.
-3. Рекомендуемый путь: `C:\OnixBoost` (без кириллицы).
+3. Рекомендуемый путь: `C:\OnixV-Soft` (латиница, без кириллицы).
 
 ---
 

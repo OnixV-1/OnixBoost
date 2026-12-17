@@ -281,7 +281,7 @@ public partial class MainWindow : Window
         if (_settings.WatchdogEnabled)
             StartWatchdog();
         if (PathAscii.RootHasNonAscii)
-            Log("Лучше путь C:\\OnixBoost (без кириллицы).");
+            Log("Лучше путь C:\\OnixV-Soft (латиница, без кириллицы).");
         if (PlatformOs.IsLinux)
         {
             Log(LinuxElevate.SoftReady

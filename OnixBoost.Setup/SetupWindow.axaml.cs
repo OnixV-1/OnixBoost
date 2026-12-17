@@ -56,10 +56,11 @@ public partial class SetupWindow : Window
             if (folders.Count == 0) return;
             var path = folders[0].TryGetLocalPath();
             if (string.IsNullOrWhiteSpace(path)) return;
-            // Install into selected folder\OnixBoost if user picked a parent
-            if (!string.Equals(System.IO.Path.GetFileName(path.TrimEnd('\\')), "OnixBoost",
-                    StringComparison.OrdinalIgnoreCase))
-                path = System.IO.Path.Combine(path, "OnixBoost");
+            // Install into selected folder\OnixV-Soft if user picked a parent
+            var leaf = System.IO.Path.GetFileName(path.TrimEnd('\\'));
+            if (!string.Equals(leaf, "OnixV-Soft", StringComparison.OrdinalIgnoreCase)
+                && !string.Equals(leaf, "OnixBoost", StringComparison.OrdinalIgnoreCase))
+                path = System.IO.Path.Combine(path, "OnixV-Soft");
             PathBox.Text = path;
         }
         catch (Exception ex)

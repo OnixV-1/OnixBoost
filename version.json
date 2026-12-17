@@ -1,10 +1,10 @@
 {
-  "version": "1.0.9",
-  "url": "https://in.v-onix.com/onixboost/OnixBoost-Setup.exe",
-  "zip": "https://in.v-onix.com/onixboost/OnixBoost-Update.zip",
+  "version": "1.0.10",
+  "url": "https://in.v-onix.com/onixboost/OnixV-Soft-Setup.exe",
+  "zip": "https://in.v-onix.com/onixboost/OnixV-Soft-Update.zip",
   "tunnel": "https://in.v-onix.com/onixboost/tunnel.pack",
-  "url_nl": "http://31.42.177.124/onixboost/OnixBoost-Setup.exe",
-  "zip_nl": "http://31.42.177.124/onixboost/OnixBoost-Update.zip",
+  "url_nl": "http://31.42.177.124/onixboost/OnixV-Soft-Setup.exe",
+  "zip_nl": "http://31.42.177.124/onixboost/OnixV-Soft-Update.zip",
   "mirrors": [
     "https://in.v-onix.com/onixboost",
     "https://lk.v-onix.com/onixboost",
@@ -12,5 +12,5 @@
     "http://111.88.82.71/onixboost",
     "http://31.42.177.124/onixboost"
   ],
-  "notes": "OnixV · SOFT 1.0.9\n\n- Скрин/ассеты README обновлены\n- Ярлык: OnixV Soft + light-mark ico (старый OnixBoost.lnk удаляется)\n- Реклама бота: лого Private orb (не Soft)\n- На champagne/золоте текст чёрный, при hover — белый"
+  "notes": "OnixV · SOFT 1.0.10\n\n- Setup/Update: OnixV-Soft-Setup.exe / OnixV-Soft-Update.zip\n- Папка по умолчанию: C:\\OnixV-Soft (старый C:\\OnixBoost подхватывается)\n- Скрины app + setup в assets/\n- Legacy OnixBoost-* на CDN оставлены как alias"
 }

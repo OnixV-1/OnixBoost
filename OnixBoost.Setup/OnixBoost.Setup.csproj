@@ -5,9 +5,11 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <AssemblyName>OnixBoost-Setup</AssemblyName>
+    <AssemblyName>OnixV-Soft-Setup</AssemblyName>
+    <Product>OnixV Soft</Product>
+    <AssemblyTitle>OnixV Soft Setup</AssemblyTitle>
     <RootNamespace>OnixBoost.Setup</RootNamespace>
-    <Version>1.0.9</Version>
+    <Version>1.0.10</Version>
     <ApplicationIcon>onixboost.ico</ApplicationIcon>
     <PublishSingleFile>true</PublishSingleFile>
     <SelfContained>true</SelfContained>

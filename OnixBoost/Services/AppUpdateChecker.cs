@@ -61,8 +61,10 @@ public static class AppUpdateChecker
     private const string NlManifestUrlLegacy = NlHttp8891 + "/version.json";
     private const string ApiLatest = "https://api.github.com/repos/OnixV-1/OnixBoost/releases/latest";
     private const string GhManifestUrl = "https://raw.githubusercontent.com/OnixV-1/OnixBoost/main/version.json";
-    private const string SetupAssetName = "OnixBoost-Setup.exe";
-    private const string ZipAssetName = "OnixBoost-Update.zip";
+    private const string SetupAssetName = "OnixV-Soft-Setup.exe";
+    private const string ZipAssetName = "OnixV-Soft-Update.zip";
+    private const string SetupAssetNameLegacy = "OnixBoost-Setup.exe";
+    private const string ZipAssetNameLegacy = "OnixBoost-Update.zip";
     private const string LinuxZipAssetName = "OnixBoost-linux-x64.zip";
     private static readonly TimeSpan PerUrlTimeout = TimeSpan.FromMinutes(12);
     private static readonly TimeSpan HeadProbeTimeout = TimeSpan.FromSeconds(6);
@@ -707,12 +709,17 @@ public static class AppUpdateChecker
 
         Add(info.SetupUrl);
         foreach (var m in MirrorBases(info))
+        {
             Add(m.TrimEnd('/') + "/" + SetupAssetName);
+            Add(m.TrimEnd('/') + "/" + SetupAssetNameLegacy);
+        }
 
         var ver = Normalize(info.Version);
         var gh = $"https://github.com/{RepoOwner}/{RepoName}/releases/download/v{ver}/{SetupAssetName}";
         Add(gh);
+        Add($"https://github.com/{RepoOwner}/{RepoName}/releases/download/v{ver}/{SetupAssetNameLegacy}");
         Add($"https://github.com/{RepoOwner}/{RepoName}/releases/latest/download/{SetupAssetName}");
+        Add($"https://github.com/{RepoOwner}/{RepoName}/releases/latest/download/{SetupAssetNameLegacy}");
         // Public GitHub download proxies (help when github.com is throttled)
         Add("https://ghfast.top/" + gh);
         Add("https://mirror.ghproxy.com/" + gh);
@@ -732,7 +739,11 @@ public static class AppUpdateChecker
         Add(info.ZipUrl);
         var zipName = PlatformOs.IsLinux ? LinuxZipAssetName : ZipAssetName;
         foreach (var m in MirrorBases(info))
+        {
             Add(m.TrimEnd('/') + "/" + zipName);
+            if (!PlatformOs.IsLinux)
+                Add(m.TrimEnd('/') + "/" + ZipAssetNameLegacy);
+        }
 
         var ver = Normalize(info.Version);
         var gh = $"https://github.com/{RepoOwner}/{RepoName}/releases/download/v{ver}/{zipName}";

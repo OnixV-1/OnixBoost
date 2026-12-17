@@ -6,7 +6,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>OnixBoost</AssemblyName>
     <RootNamespace>OnixBoost</RootNamespace>
-    <Version>1.0.9</Version>
+    <Version>1.0.10</Version>
     <Product>OnixV Soft</Product>
     <AssemblyTitle>OnixV Soft</AssemblyTitle>
     <Title>OnixV Soft</Title>

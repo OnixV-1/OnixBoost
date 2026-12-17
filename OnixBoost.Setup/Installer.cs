@@ -22,8 +22,9 @@ internal static class Installer
 {
     public const string AppName = "OnixV Soft";
     public const string AppNameLegacy = "OnixBoost";
-    // Keep latin path for DPI/WinDivert reliability (no Cyrillic in install dir)
-    public static readonly string DefaultInstallDir = @"C:\OnixBoost";
+    // Latin-only path (DPI/WinDivert). Legacy C:\OnixBoost still detected for upgrades.
+    public static readonly string DefaultInstallDir = @"C:\OnixV-Soft";
+    public static readonly string LegacyInstallDir = @"C:\OnixBoost";
     public static readonly string SetupLog = Path.Combine(Path.GetTempPath(), "onixboost-setup.log");
 
     public static string AppVersion
@@ -48,9 +49,11 @@ internal static class Installer
         }
         catch { }
 
-        if (Directory.Exists(DefaultInstallDir) &&
-            File.Exists(Path.Combine(DefaultInstallDir, "OnixBoost.exe")))
-            return DefaultInstallDir;
+        foreach (var dir in new[] { DefaultInstallDir, LegacyInstallDir })
+        {
+            if (Directory.Exists(dir) && File.Exists(Path.Combine(dir, "OnixBoost.exe")))
+                return dir;
+        }
         return null;
     }
 
@@ -354,7 +357,7 @@ internal static class Installer
             TryDelete(Path.Combine(startMenu, "OnixBoost.lnk"));
             WriteShortcut(Path.Combine(startMenu, AppName + ".lnk"), exe, opt.InstallDir);
             WriteShortcut(Path.Combine(startMenu, "Удалить " + AppName + ".lnk"),
-                Environment.ProcessPath ?? Path.Combine(opt.InstallDir, "OnixBoost-Setup.exe"),
+                Environment.ProcessPath ?? Path.Combine(opt.InstallDir, "OnixV-Soft-Setup.exe"),
                 opt.InstallDir, "/uninstall");
         }
 
@@ -362,7 +365,10 @@ internal static class Installer
         {
             var self = Environment.ProcessPath;
             if (!string.IsNullOrEmpty(self) && File.Exists(self))
+            {
+                File.Copy(self, Path.Combine(opt.InstallDir, "OnixV-Soft-Setup.exe"), overwrite: true);
                 File.Copy(self, Path.Combine(opt.InstallDir, "OnixBoost-Setup.exe"), overwrite: true);
+            }
         }
         catch (Exception ex) { Log("copy setup: " + ex.Message); }
     }
@@ -565,7 +571,9 @@ internal static class Installer
         var keyPath = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\OnixBoost";
         using var key = Registry.LocalMachine.CreateSubKey(keyPath)
             ?? throw new InvalidOperationException("Не удалось записать Uninstall в реестр");
-        var setup = Path.Combine(installDir, "OnixBoost-Setup.exe");
+        var setup = Path.Combine(installDir, "OnixV-Soft-Setup.exe");
+        if (!File.Exists(setup))
+            setup = Path.Combine(installDir, "OnixBoost-Setup.exe");
         key.SetValue("DisplayName", "OnixV Soft");
         key.SetValue("DisplayVersion", AppVersion);
         key.SetValue("Publisher", "OnixV");

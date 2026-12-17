@@ -33,46 +33,47 @@ python3 "$ROOT/packaging/build-tunnel-pack.py" -o "$OUT_DIR/tunnel.pack"
 echo "==> Pre-ship verify"
 python3 "$ROOT/packaging/verify-pre-ship.py"
 
-echo "==> Pack payload.zip + OnixBoost-Update.zip"
-rm -f "$SETUP/payload.zip" "$OUT_DIR/OnixBoost-Update.zip"
+echo "==> Pack payload.zip + OnixV-Soft-Update.zip"
+rm -f "$SETUP/payload.zip" "$OUT_DIR/OnixV-Soft-Update.zip" "$OUT_DIR/OnixBoost-Update.zip"
 python3 - <<PY
 import zipfile, os, shutil
 src = r"$PUBLISH"
 payload = r"$SETUP/payload.zip"
-update = r"$OUT_DIR/OnixBoost-Update.zip"
+update = r"$OUT_DIR/OnixV-Soft-Update.zip"
 with zipfile.ZipFile(payload, "w", zipfile.ZIP_DEFLATED) as z:
     for root, dirs, files in os.walk(src):
         for f in files:
             p = os.path.join(root, f)
             z.write(p, os.path.relpath(p, src))
 shutil.copy2(payload, update)
+shutil.copy2(update, r"$OUT_DIR/OnixBoost-Update.zip")  # legacy alias
 print("payload:", os.path.getsize(payload), "bytes")
 print("update zip:", os.path.getsize(update), "bytes")
 PY
 
-echo "==> Publish OnixBoost-Setup.exe"
+echo "==> Publish OnixV-Soft-Setup.exe"
 dotnet publish "$SETUP/OnixBoost.Setup.csproj" -c Release -r win-x64 --self-contained true \
   -p:PublishSingleFile=true -p:Version="$VER" -o "$SETUP/publish"
 
-cp -f "$SETUP/publish/OnixBoost-Setup.exe" "$OUT_DIR/OnixBoost-Setup.exe"
+cp -f "$SETUP/publish/OnixV-Soft-Setup.exe" "$OUT_DIR/OnixV-Soft-Setup.exe"
+cp -f "$OUT_DIR/OnixV-Soft-Setup.exe" "$OUT_DIR/OnixBoost-Setup.exe"  # legacy alias
 
 echo "==> version.json"
 python3 - <<PY
 import json
 ver = {
   "version": "$VER",
-  "url": "https://in.v-onix.com/onixboost/OnixBoost-Setup.exe",
-  "zip": "https://in.v-onix.com/onixboost/OnixBoost-Update.zip",
+  "url": "https://in.v-onix.com/onixboost/OnixV-Soft-Setup.exe",
+  "zip": "https://in.v-onix.com/onixboost/OnixV-Soft-Update.zip",
   "tunnel": "https://in.v-onix.com/onixboost/tunnel.pack",
-  "url_nl": "$NL_URL/OnixBoost-Setup.exe",
-  "zip_nl": "$NL_URL/OnixBoost-Update.zip",
+  "url_nl": "$NL_URL/OnixV-Soft-Setup.exe",
+  "zip_nl": "$NL_URL/OnixV-Soft-Update.zip",
   "mirrors": [
     "https://in.v-onix.com/onixboost",
     "https://lk.v-onix.com/onixboost",
     "https://get.v-onix.com/onixboost",
     "http://111.88.82.71/onixboost",
     "$NL_URL",
-    "$NL_URL_LEGACY",
   ],
   "notes": """$NOTES"""
 }
@@ -83,6 +84,8 @@ PY
 
 echo "==> Upload to NL $NL_HOST:$NL_DIR"
 scp -o BatchMode=yes \
+  "$OUT_DIR/OnixV-Soft-Setup.exe" \
+  "$OUT_DIR/OnixV-Soft-Update.zip" \
   "$OUT_DIR/OnixBoost-Setup.exe" \
   "$OUT_DIR/OnixBoost-Update.zip" \
   "$OUT_DIR/tunnel.pack" \
@@ -92,6 +95,8 @@ scp -o BatchMode=yes \
 # RU edge (Ertelecom) — must not lag behind NL or clients download stale builds
 echo "==> Upload to RU ru:/opt/subpage/onixboost"
 scp -o BatchMode=yes -o ConnectTimeout=20 \
+  "$OUT_DIR/OnixV-Soft-Setup.exe" \
+  "$OUT_DIR/OnixV-Soft-Update.zip" \
   "$OUT_DIR/OnixBoost-Setup.exe" \
   "$OUT_DIR/OnixBoost-Update.zip" \
   "$OUT_DIR/tunnel.pack" \
@@ -105,5 +110,5 @@ echo "==> Verify NL + RU"
 curl -fsSL "$NL_URL/version.json"; echo
 curl -fsSL --max-time 12 https://in.v-onix.com/onixboost/version.json || echo "WARN: RU version.json unreachable"
 echo
-ls -lh "$OUT_DIR/OnixBoost-Setup.exe" "$OUT_DIR/OnixBoost-Update.zip"
+ls -lh "$OUT_DIR/OnixV-Soft-Setup.exe" "$OUT_DIR/OnixV-Soft-Update.zip"
 echo "OK: NL $NL_URL ← $NL_DIR"
