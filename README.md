@@ -34,9 +34,6 @@ Windows 10/11 · версия **1.0**
 
 <img src="assets/onixboost-ui.png" width="460" alt="OnixV · SOFT — Discord, YouTube, Telegram, ИИ">
 
-<p>
-  <img src="assets/setup-ui.png" width="420" alt="Мастер установки OnixV · SOFT">
-</p>
 
 </div>
 
