@@ -15,7 +15,7 @@
     <Style Selector="Button.menuRow">
       <Setter Property="Background" Value="Transparent"/>
       <Setter Property="BorderThickness" Value="0"/>
-      <Setter Property="Foreground" Value="#F1F5F9"/>
+      <Setter Property="Foreground" Value="#F4F1EA"/>
       <Setter Property="FontSize" Value="13.5"/>
       <Setter Property="FontWeight" Value="SemiBold"/>
       <Setter Property="Padding" Value="14,11"/>
@@ -35,7 +35,7 @@
       </Setter>
     </Style>
     <Style Selector="Button.menuRow:pointerover">
-      <Setter Property="Background" Value="#335B8CFF"/>
+      <Setter Property="Background" Value="#33C8B896"/>
     </Style>
     <Style Selector="Button.menuRow.danger">
       <Setter Property="Foreground" Value="#F87171"/>
@@ -46,10 +46,10 @@
           CornerRadius="16" ClipToBounds="True" Padding="6,8">
     <StackPanel Spacing="2">
       <TextBlock Text="ONIXBOOST" FontSize="10" FontWeight="SemiBold"
-                 Foreground="#A8B8CC" LetterSpacing="1.4" Margin="12,4,12,6"/>
+                 Foreground="#8A8680" LetterSpacing="1.4" Margin="12,4,12,6"/>
       <Button Classes="menuRow" Content="Открыть" Click="OnOpen"/>
       <Button x:Name="PowerRow" Classes="menuRow" Content="Вкл / Выкл" Click="OnPowerClick"/>
-      <Border Height="1" Background="#33FFFFFF" Margin="10,6"/>
+      <Border Height="1" Background="#22C8B896" Margin="10,6"/>
       <Button Classes="menuRow danger" Content="Выход" Click="OnExit"/>
     </StackPanel>
   </Border>

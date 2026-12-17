@@ -1,8 +1,10 @@
 <div align="center">
 
-<img src="assets/logo-mark.png" width="96" alt="OnixBoost"/>
+<img src="assets/logo-mark.png" width="96" alt="OnixV Soft"/>
 
-# OnixBoost
+# OnixV · SOFT
+
+> Soft by OnixV — formerly **OnixBoost**
 
 **Доступ к выбранным сервисам — без VPN на весь компьютер.**  
 Windows 10/11 · версия **1.0**
@@ -20,17 +22,17 @@ Windows 10/11 · версия **1.0**
 </p>
 
 <p>
-  <a href="https://github.com/OnixV-1/OnixBoost/releases/latest"><img alt="Версия" src="https://img.shields.io/github/v/release/OnixV-1/OnixBoost?style=for-the-badge&labelColor=0B0D12&color=4DA3FF&display_name=release&label=%D0%B2%D0%B5%D1%80%D1%81%D0%B8%D1%8F"></a>
-  <a href="https://github.com/OnixV-1/OnixBoost/releases"><img alt="Скачиваний" src="https://img.shields.io/github/downloads/OnixV-1/OnixBoost/total?style=for-the-badge&labelColor=0B0D12&color=32DC8C&label=%D1%81%D0%BA%D0%B0%D1%87%D0%B8%D0%B2%D0%B0%D0%BD%D0%B8%D0%B9"></a>
-  <img alt="Windows" src="https://img.shields.io/badge/Windows-10%20%2F%2011-0078D6?style=for-the-badge&labelColor=0B0D12">
-  <a href="LICENSE"><img alt="Лицензия" src="https://img.shields.io/badge/license-source--available-8B9BB4?style=for-the-badge&labelColor=0B0D12"></a>
+  <a href="https://github.com/OnixV-1/OnixBoost/releases/latest"><img alt="Версия" src="https://img.shields.io/github/v/release/OnixV-1/OnixBoost?style=for-the-badge&labelColor=050505&color=C8B896&display_name=release&label=%D0%B2%D0%B5%D1%80%D1%81%D0%B8%D1%8F"></a>
+  <a href="https://github.com/OnixV-1/OnixBoost/releases"><img alt="Скачиваний" src="https://img.shields.io/github/downloads/OnixV-1/OnixBoost/total?style=for-the-badge&labelColor=050505&color=5CC494&label=%D1%81%D0%BA%D0%B0%D1%87%D0%B8%D0%B2%D0%B0%D0%BD%D0%B8%D0%B9"></a>
+  <img alt="Windows" src="https://img.shields.io/badge/Windows-10%20%2F%2011-0078D6?style=for-the-badge&labelColor=050505">
+  <a href="LICENSE"><img alt="Лицензия" src="https://img.shields.io/badge/license-source--available-8B9BB4?style=for-the-badge&labelColor=050505"></a>
 </p>
 
 <p>
-  <a href="https://github.com/OnixV-1/OnixBoost/releases/latest/download/OnixBoost-Setup.exe"><img alt="Windows Setup" src="https://img.shields.io/badge/Windows%20Setup.exe-2563EB?style=for-the-badge&logo=windows&logoColor=white"></a>
+  <a href="https://github.com/OnixV-1/OnixBoost/releases/latest/download/OnixBoost-Setup.exe"><img alt="Windows Setup" src="https://img.shields.io/badge/Windows%20Setup.exe-C8B896?style=for-the-badge&logo=windows&logoColor=white"></a>
 </p>
 
-<img src="assets/onixboost-ui.png" width="460" alt="OnixBoost 1.0 — Discord, YouTube, Telegram, ИИ">
+<img src="assets/onixboost-ui.png" width="460" alt="OnixV · SOFT — Discord, YouTube, Telegram, ИИ">
 
 </div>
 

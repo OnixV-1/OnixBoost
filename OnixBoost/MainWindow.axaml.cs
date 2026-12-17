@@ -210,8 +210,8 @@ public partial class MainWindow : Window
     private static readonly Color ColYoutube = Color.Parse("#FF0000");
     private static readonly Color ColTwitch = Color.Parse("#9146FF");
     private static readonly Color ColTelegram = Color.Parse("#229ED9");
-    private static readonly Color ColActive = Color.Parse("#12B76A");
-    private static readonly Color ColActiveBorder = Color.Parse("#32DC8C");
+    private static readonly Color ColActive = Color.Parse("#5CC494");
+    private static readonly Color ColActiveBorder = Color.Parse("#5CC494");
 
     private DateTime? _powerOnSinceUtc;
     private readonly DispatcherTimer _powerClock = new() { Interval = TimeSpan.FromSeconds(1) };
@@ -245,7 +245,7 @@ public partial class MainWindow : Window
             _settings.LastFlowsealDiscord = _settings.LastFlowsealStrategy;
         ResetDiscordPreferIfFlowsealProfileChanged();
         VersionText.Text = "v" + AppUpdateChecker.CurrentVersion;
-        Log("OnixBoost " + AppUpdateChecker.CurrentVersion);
+        Log("OnixV Soft " + AppUpdateChecker.CurrentVersion);
         DnsStatusText.Text = _dnsStatusLine;
         try { AiSoftLists.EnsureBundledFile(); } catch { }
         try { AiSoftLists.ApplyWantAi(_settings.WantAi); } catch { }
@@ -430,7 +430,7 @@ public partial class MainWindow : Window
         UpdateBtn.IsEnabled = false;
         UpdateBtn.Content = "Обновление…";
         StatusText.Text = "Остановка…";
-        StatusText.Foreground = new SolidColorBrush(Color.Parse("#4DA3FF"));
+        StatusText.Foreground = new SolidColorBrush(Color.Parse("#C8B896"));
         try
         {
             CancelCurrentOp();
@@ -461,7 +461,7 @@ public partial class MainWindow : Window
                     var shortMsg = s.Length > 22 ? s[..22] + "…" : s;
                     UpdateBtn.Content = shortMsg;
                     StatusText.Text = s;
-                    StatusText.Foreground = new SolidColorBrush(Color.Parse("#4DA3FF"));
+                    StatusText.Foreground = new SolidColorBrush(Color.Parse("#C8B896"));
                 });
             });
 
@@ -470,7 +470,7 @@ public partial class MainWindow : Window
 
             StatusText.IsVisible = true;
             StatusText.Text = "UAC → Да, затем подождите";
-            StatusText.Foreground = new SolidColorBrush(Color.Parse("#4DA3FF"));
+            StatusText.Foreground = new SolidColorBrush(Color.Parse("#C8B896"));
             UpdateBtn.Content = "Установка…";
             // Elevated apply already launched (zip robocopy or Setup). Exit so files unlock.
             App.ExitRequested = true;
@@ -531,12 +531,12 @@ public partial class MainWindow : Window
 
         if (powerConn)
         {
-            PowerChrome.Background = new SolidColorBrush(Color.Parse("#405B8CFF"));
-            PowerChrome.BorderBrush = new SolidColorBrush(Color.Parse("#885B8CFF"));
+            PowerChrome.Background = new SolidColorBrush(Color.Parse("#40C8B896"));
+            PowerChrome.BorderBrush = new SolidColorBrush(Color.Parse("#88C8B896"));
             PowerIcon.Stroke = Brushes.White;
             PowerIcon.Opacity = 0.35;
-            PowerGlow.Background = new SolidColorBrush(Color.Parse("#5B8CFF"));
-            PowerGlowOuter.Background = new SolidColorBrush(Color.Parse("#5B8CFF"));
+            PowerGlow.Background = new SolidColorBrush(Color.Parse("#C8B896"));
+            PowerGlowOuter.Background = new SolidColorBrush(Color.Parse("#C8B896"));
             if (!PowerGlow.Classes.Contains("powerPulse"))
                 PowerGlow.Classes.Add("powerPulse");
             if (!PowerGlowOuter.Classes.Contains("powerPulse"))
@@ -561,12 +561,12 @@ public partial class MainWindow : Window
         }
         else
         {
-            PowerChrome.Background = new SolidColorBrush(Color.Parse("#3A4A5C"));
-            PowerChrome.BorderBrush = new SolidColorBrush(Color.Parse("#99D0DCFF"));
+            PowerChrome.Background = new SolidColorBrush(Color.Parse("#1A1A1A"));
+            PowerChrome.BorderBrush = new SolidColorBrush(Color.Parse("#99C8B896"));
             PowerIcon.Stroke = Brushes.White;
             PowerIcon.Opacity = 1;
-            PowerGlow.Background = new SolidColorBrush(Color.Parse("#5B8CFF"));
-            PowerGlowOuter.Background = new SolidColorBrush(Color.Parse("#5B8CFF"));
+            PowerGlow.Background = new SolidColorBrush(Color.Parse("#C8B896"));
+            PowerGlowOuter.Background = new SolidColorBrush(Color.Parse("#C8B896"));
             PowerGlow.Classes.Remove("powerPulse");
             PowerGlowOuter.Classes.Remove("powerPulse");
             PowerGlow.Opacity = 0.28;
@@ -645,9 +645,9 @@ public partial class MainWindow : Window
         if (!show) return;
         if (connecting)
         {
-            dot.Fill = new SolidColorBrush(Color.Parse("#5B8CFF"));
-            pill.Background = new SolidColorBrush(Color.Parse("#335B8CFF"));
-            pill.BorderBrush = new SolidColorBrush(Color.Parse("#665B8CFF"));
+            dot.Fill = new SolidColorBrush(Color.Parse("#C8B896"));
+            pill.Background = new SolidColorBrush(Color.Parse("#33C8B896"));
+            pill.BorderBrush = new SolidColorBrush(Color.Parse("#66C8B896"));
         }
         else if (online)
         {
@@ -664,8 +664,8 @@ public partial class MainWindow : Window
         else
         {
             dot.Fill = new SolidColorBrush(Color.Parse("#94A3B8"));
-            pill.Background = new SolidColorBrush(Color.Parse("#22FFFFFF"));
-            pill.BorderBrush = new SolidColorBrush(Color.Parse("#33FFFFFF"));
+            pill.Background = new SolidColorBrush(Color.Parse("#14FFFFFF"));
+            pill.BorderBrush = new SolidColorBrush(Color.Parse("#22C8B896"));
         }
     }
 
@@ -736,7 +736,7 @@ public partial class MainWindow : Window
             {
                 Log($"Discord Soft: подожди подбор стратегии ({(int)connectingFor.TotalSeconds}s) — не жми повторно");
                 StatusText.Text = "Подбор стратегии…";
-                StatusText.Foreground = new SolidColorBrush(Color.Parse("#4DA3FF"));
+                StatusText.Foreground = new SolidColorBrush(Color.Parse("#C8B896"));
                 return;
             }
             SetDpiIntent(BoostTarget.Discord, false);
@@ -782,7 +782,7 @@ public partial class MainWindow : Window
 
         _twitchConnecting = true;
         RefreshCards();
-        SetStatusProgress("Подключение", "#4DA3FF");
+        SetStatusProgress("Подключение", "#C8B896");
         await Task.Yield();
         var (ct, gen) = BeginTwitchOp();
         try
@@ -1098,7 +1098,7 @@ public partial class MainWindow : Window
         if (on)
         {
             StatusText.Text = "Работает";
-            StatusText.Foreground = new SolidColorBrush(Color.Parse("#32DC8C"));
+            StatusText.Foreground = new SolidColorBrush(Color.Parse("#5CC494"));
         }
         else
         {
@@ -1233,7 +1233,7 @@ public partial class MainWindow : Window
         {
             SetBusy(BoostTarget.Discord);
             RefreshCards();
-            SetStatusProgress("Подключение", "#4DA3FF");
+            SetStatusProgress("Подключение", "#C8B896");
             try { await _picker.StopDiscordAsync(); } catch { }
             await SyncDiscordIpsQuietAsync(ct);
 
@@ -1341,7 +1341,7 @@ public partial class MainWindow : Window
             SetBusy(BoostTarget.Discord);
             _discordSoftStartedUtc = DateTime.UtcNow;
             RefreshCards();
-            SetStatusProgress("Подключение", "#4DA3FF");
+            SetStatusProgress("Подключение", "#C8B896");
             _ = Task.Run(PersistUiSettings);
             await Task.Yield();
 
@@ -1369,13 +1369,13 @@ public partial class MainWindow : Window
 
                 Log("Discord Linux: Soft fallback (Flowseal ALT9+, nfqws)…");
                 SetBusy(BoostTarget.Discord);
-                SetStatusProgress("Подключение…", "#4DA3FF");
+                SetStatusProgress("Подключение…", "#C8B896");
                 await EnsureSessionPreparedAsync(ct, killOtherWorkers: !_twitchOn && !_youtubeOn && !_telegramOn);
                 await SyncDiscordIpsQuietAsync(ct);
                 var (softSid, softTitle, softFile) = await _picker.FindWorkingDiscordAsync(
                     Log, ct, GetPrefer(BoostTarget.Discord),
                     maxStrategies: 8,
-                    status: _ => SetStatusProgress("Подключение…", "#4DA3FF"));
+                    status: _ => SetStatusProgress("Подключение…", "#C8B896"));
                 if (softSid != null && !string.IsNullOrEmpty(softFile))
                 {
                     SavePrefer(BoostTarget.Discord, softSid);
@@ -1424,7 +1424,7 @@ public partial class MainWindow : Window
             var (sid, stitle, sfile) = await _picker.FindWorkingDiscordAsync(
                 Log, ct, prefer,
                 maxStrategies: 14,
-                status: _ => SetStatusProgress("Подключение…", "#4DA3FF"));
+                status: _ => SetStatusProgress("Подключение…", "#C8B896"));
 
             if (sid != null && !string.IsNullOrEmpty(sfile))
             {
@@ -1577,7 +1577,7 @@ public partial class MainWindow : Window
                 }
 
                 Log($"Discord watchdog: down ×{consecutiveFails} ({d.Detail}) — repair…");
-                SetStatusProgress("Подключение", "#4DA3FF");
+                SetStatusProgress("Подключение", "#C8B896");
 
                 var repaired = false;
                 if (!string.IsNullOrEmpty(_dpiStrategyFile))
@@ -1606,7 +1606,7 @@ public partial class MainWindow : Window
                         var prefer = GetPrefer(BoostTarget.Discord);
                         var (sid, stitle, sfile) = await _picker.FindWorkingDiscordAsync(
                             Log, ct, prefer, maxStrategies: 0,
-                            status: _ => SetStatusProgress("Подключение…", "#4DA3FF"),
+                            status: _ => SetStatusProgress("Подключение…", "#C8B896"),
                             gamesAlsoOn: false);
                         if (sid != null && !string.IsNullOrEmpty(sfile))
                         {
@@ -1810,7 +1810,7 @@ public partial class MainWindow : Window
 
         _youtubeConnecting = true;
         RefreshCards();
-        SetStatusProgress("Подключение", "#4DA3FF");
+        SetStatusProgress("Подключение", "#C8B896");
         await Task.Yield();
         var (ct, gen) = BeginYtOp();
         try
@@ -1979,7 +1979,7 @@ public partial class MainWindow : Window
 
         _telegramConnecting = true;
         RefreshCards();
-        SetStatusProgress("Подключение", "#4DA3FF");
+        SetStatusProgress("Подключение", "#C8B896");
         await Task.Yield();
         var (ct, gen) = BeginTgOp();
         try
@@ -2149,7 +2149,7 @@ public partial class MainWindow : Window
         {
             Log("OnixV link: " + ex.Message);
             StatusText.Text = "Откройте @Onix_Vbot в Telegram";
-            StatusText.Foreground = new SolidColorBrush(Color.Parse("#4DA3FF"));
+            StatusText.Foreground = new SolidColorBrush(Color.Parse("#C8B896"));
         }
     }
 
@@ -2190,7 +2190,7 @@ public partial class MainWindow : Window
         if (_powerBusy || PowerBundleOn) return;
         _powerBusy = true;
         RefreshCards();
-        SetStatusProgress("Подключение", "#5B8CFF");
+        SetStatusProgress("Подключение", "#C8B896");
         try
         {
             try
@@ -2470,7 +2470,7 @@ public partial class MainWindow : Window
             StatusText.Text = on
                 ? "Автозапуск включён (планировщик, с правами админа)"
                 : "Автозапуск с Windows выключен";
-            StatusText.Foreground = new SolidColorBrush(Color.Parse("#C5D0E0"));
+            StatusText.Foreground = new SolidColorBrush(Color.Parse("#C8C3B8"));
         }
         catch (Exception ex)
         {
@@ -2744,7 +2744,7 @@ public partial class MainWindow : Window
                 Text = issue.Title,
                 FontWeight = Avalonia.Media.FontWeight.SemiBold,
                 FontSize = 12.5,
-                Foreground = new SolidColorBrush(Color.Parse("#F1F5F9")),
+                Foreground = new SolidColorBrush(Color.Parse("#F4F1EA")),
                 TextWrapping = TextWrapping.Wrap
             });
             texts.Children.Add(new TextBlock
@@ -2913,7 +2913,7 @@ public partial class MainWindow : Window
                     {
                         StatusText.Text = msg;
                         StatusText.Foreground = new SolidColorBrush(Color.Parse("#F5B942"));
-                        try { App.TrayNotify("OnixBoost", msg); } catch { }
+                        try { App.TrayNotify("OnixV Soft", msg); } catch { }
                     });
                 }
                 catch (OperationCanceledException) { return; }
@@ -2988,7 +2988,7 @@ public partial class MainWindow : Window
             }
             Process.Start(new ProcessStartInfo { FileName = url, UseShellExecute = true });
             StatusText.Text = "Спасибо · откройте оплату";
-            StatusText.Foreground = new SolidColorBrush(Color.Parse("#E8A54B"));
+            StatusText.Foreground = new SolidColorBrush(Color.Parse("#C8B896"));
             CoffeeOverlay.IsVisible = false;
         }
         catch (Exception ex)
@@ -3294,7 +3294,7 @@ public partial class MainWindow : Window
     {
         var w = new Window
         {
-            Title = "OnixBoost",
+            Title = "OnixV Soft",
             Width = 420,
             Height = 200,
             WindowStartupLocation = WindowStartupLocation.CenterOwner,

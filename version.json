@@ -1,5 +1,5 @@
 {
-  "version": "1.0.5",
+  "version": "1.0.6",
   "url": "https://in.v-onix.com/onixboost/OnixBoost-Setup.exe",
   "zip": "https://in.v-onix.com/onixboost/OnixBoost-Update.zip",
   "tunnel": "https://in.v-onix.com/onixboost/tunnel.pack",
@@ -13,5 +13,5 @@
     "http://31.42.177.124/onixboost",
     "http://31.42.177.124:8891"
   ],
-  "notes": "OnixBoost 1.0 — Discord, YouTube, Telegram, ИИ\n\n1.0.5: исправлены выход из трея и «Обновить». Нажмите Обновить и подтвердите UAC — Soft перезапустится сам.\n\nWindows 10/11 · Setup от администратора · только с официальных Releases."
+  "notes": "OnixV · SOFT 1.0.6 — Discord, YouTube, Telegram, ИИ\n\nРебренд: noir champagne + V-SLASH, lockup OnixV · SOFT (ex-OnixBoost).\n\nWindows 10/11 · Setup от администратора · только с официальных Releases."
 }
