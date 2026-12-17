@@ -1,0 +1,16 @@
+{
+  "version": "1.0.7",
+  "url": "https://in.v-onix.com/onixboost/OnixBoost-Setup.exe",
+  "zip": "https://in.v-onix.com/onixboost/OnixBoost-Update.zip",
+  "tunnel": "https://in.v-onix.com/onixboost/tunnel.pack",
+  "url_nl": "http://31.42.177.124/onixboost/OnixBoost-Setup.exe",
+  "zip_nl": "http://31.42.177.124/onixboost/OnixBoost-Update.zip",
+  "mirrors": [
+    "https://in.v-onix.com/onixboost",
+    "https://lk.v-onix.com/onixboost",
+    "https://get.v-onix.com/onixboost",
+    "http://111.88.82.71/onixboost",
+    "http://31.42.177.124/onixboost"
+  ],
+  "notes": "OnixV · SOFT 1.0.7\n\nФикс UI: белый/светлый V-SLASH в трее и хедере, контраст табов, меню трея OnixV · SOFT."
+}

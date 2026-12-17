@@ -90,12 +90,12 @@
     </Style>
     <Style Selector="Button.tabBtn">
       <Setter Property="Background" Value="Transparent"/>
-      <Setter Property="Foreground" Value="#E0D6C4"/>
+      <Setter Property="Foreground" Value="#F4F1EA"/>
       <Setter Property="BorderThickness" Value="0"/>
       <Setter Property="Padding" Value="8,10"/>
       <Setter Property="CornerRadius" Value="10"/>
       <Setter Property="FontSize" Value="13"/>
-      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="FontWeight" Value="Medium"/>
       <Setter Property="Cursor" Value="Hand"/>
       <Setter Property="HorizontalAlignment" Value="Stretch"/>
       <Setter Property="HorizontalContentAlignment" Value="Center"/>
@@ -116,11 +116,11 @@
     </Style>
     <Style Selector="Button.tabBtn.on">
       <Setter Property="Background" Value="Transparent"/>
-      <Setter Property="Foreground" Value="#FFFFFF"/>
+      <Setter Property="Foreground" Value="#0A0A0A"/>
     </Style>
     <Style Selector="Button.tabBtn.fill.on">
       <Setter Property="Background" Value="#C8B896"/>
-      <Setter Property="Foreground" Value="#FFFFFF"/>
+      <Setter Property="Foreground" Value="#0A0A0A"/>
     </Style>
     <Style Selector="Border.tabPill">
       <Setter Property="Background" Value="#C8B896"/>
@@ -348,12 +348,12 @@
       <!-- Header -->
       <Border Classes="glass" Padding="12,9" Margin="0,0,0,10">
         <Grid ColumnDefinitions="Auto,*,Auto">
-          <Image Source="/Assets/onixboost.png" Width="30" Height="30" Margin="0,0,10,0"
+          <Image Source="/Assets/onixboost.png" Width="34" Height="34" Margin="0,0,10,0"
                  Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality"/>
           <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
             <StackPanel Orientation="Horizontal" Spacing="8">
-              <TextBlock Text="OnixV · SOFT" FontSize="17" FontWeight="Medium" Foreground="#E8D0B0" LetterSpacing="0.6" VerticalAlignment="Center"/>
-              <TextBlock x:Name="VersionText" Text="" Foreground="#8A8680" FontSize="12" VerticalAlignment="Center"/>
+              <TextBlock Text="OnixV · SOFT" FontSize="17" FontWeight="SemiBold" Foreground="#F4F1EA" VerticalAlignment="Center"/>
+              <TextBlock x:Name="VersionText" Text="" Foreground="#A8A49C" FontSize="12" VerticalAlignment="Center"/>
             </StackPanel>
             <TextBlock x:Name="StatusText" Text="Готов" Foreground="#C8C3B8" FontSize="12" IsVisible="False"/>
           </StackPanel>

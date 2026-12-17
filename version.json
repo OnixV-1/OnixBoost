@@ -1,5 +1,5 @@
 {
-  "version": "1.0.6",
+  "version": "1.0.7",
   "url": "https://in.v-onix.com/onixboost/OnixBoost-Setup.exe",
   "zip": "https://in.v-onix.com/onixboost/OnixBoost-Update.zip",
   "tunnel": "https://in.v-onix.com/onixboost/tunnel.pack",
@@ -12,5 +12,5 @@
     "http://111.88.82.71/onixboost",
     "http://31.42.177.124/onixboost"
   ],
-  "notes": "OnixV · SOFT 1.0.6 — Discord, YouTube, Telegram, ИИ\n\nРебренд: noir champagne + V-SLASH. UI: OnixV · SOFT (ex-OnixBoost).\n\nWindows 10/11 · Setup от администратора · только с официальных Releases."
+  "notes": "OnixV · SOFT 1.0.7\n\nФикс UI: белый/светлый V-SLASH в трее и хедере, контраст табов, меню трея OnixV · SOFT."
 }

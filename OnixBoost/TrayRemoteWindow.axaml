@@ -1,24 +1,25 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="OnixBoost.TrayRemoteWindow"
-        Title="OnixBoost"
-        Width="220" SizeToContent="Height"
+        Title="OnixV Soft"
+        Width="240" SizeToContent="Height"
         CanResize="False"
         ShowInTaskbar="False"
         Topmost="True"
         SystemDecorations="None"
         Background="Transparent"
         TransparencyLevelHint="AcrylicBlur,Transparent,None"
-        WindowStartupLocation="Manual">
+        WindowStartupLocation="Manual"
+        FontFamily="avares://OnixBoost/Assets/Manrope-Medium.ttf#Manrope">
 
   <Window.Styles>
     <Style Selector="Button.menuRow">
       <Setter Property="Background" Value="Transparent"/>
       <Setter Property="BorderThickness" Value="0"/>
       <Setter Property="Foreground" Value="#F4F1EA"/>
-      <Setter Property="FontSize" Value="13.5"/>
-      <Setter Property="FontWeight" Value="SemiBold"/>
-      <Setter Property="Padding" Value="14,11"/>
+      <Setter Property="FontSize" Value="14"/>
+      <Setter Property="FontWeight" Value="Medium"/>
+      <Setter Property="Padding" Value="14,12"/>
       <Setter Property="HorizontalAlignment" Value="Stretch"/>
       <Setter Property="HorizontalContentAlignment" Value="Left"/>
       <Setter Property="Cursor" Value="Hand"/>
@@ -42,14 +43,19 @@
     </Style>
   </Window.Styles>
 
-  <Border Background="#EE0B2A3D" BorderBrush="#77FFFFFF" BorderThickness="1"
-          CornerRadius="16" ClipToBounds="True" Padding="6,8">
+  <Border Background="#F2050505" BorderBrush="#55C8B896" BorderThickness="1"
+          CornerRadius="16" ClipToBounds="True" Padding="8,10">
     <StackPanel Spacing="2">
-      <TextBlock Text="ONIXBOOST" FontSize="10" FontWeight="SemiBold"
-                 Foreground="#8A8680" LetterSpacing="1.4" Margin="12,4,12,6"/>
+      <StackPanel Orientation="Horizontal" Spacing="10" Margin="10,2,10,8">
+        <Image Source="/Assets/onixboost-tray.png" Width="22" Height="22"
+               Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality"
+               VerticalAlignment="Center"/>
+        <TextBlock Text="OnixV · SOFT" FontSize="13" FontWeight="SemiBold"
+                   Foreground="#F4F1EA" VerticalAlignment="Center"/>
+      </StackPanel>
       <Button Classes="menuRow" Content="Открыть" Click="OnOpen"/>
       <Button x:Name="PowerRow" Classes="menuRow" Content="Вкл / Выкл" Click="OnPowerClick"/>
-      <Border Height="1" Background="#22C8B896" Margin="10,6"/>
+      <Border Height="1" Background="#33C8B896" Margin="10,6"/>
       <Button Classes="menuRow danger" Content="Выход" Click="OnExit"/>
     </StackPanel>
   </Border>
